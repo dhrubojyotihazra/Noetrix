@@ -40,7 +40,13 @@ Noetrix is an ATS simulation app with **two doors** powered by **one determinist
 
 ## 🚀 Quickstart: Running Locally
 
-### 1. Run Backend (FastAPI)
+### 1. Project Structure
+- `noetrix/backend/` — FastAPI ATS scoring engine, parsers, NLP/ML embeddings, Groq GenAI guardrails, MCP server, and tests
+- `noetrix/frontend/` — Next.js 15 App Router UI (Candidate Door & Recruiter Door)
+- `docs/` — Master report, architecture diagrams, UI screenshots, and design/workflow guides
+- `presentation/` — Pitch deck, speaker script, Q&A guide, teammate study PDFs, and sample demo resume
+
+### 2. Run Backend (FastAPI)
 ```bash
 cd noetrix/backend
 pip install -r requirements.txt

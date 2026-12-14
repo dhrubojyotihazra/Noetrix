@@ -141,7 +141,7 @@ Once connected, you can say:
 
 > "Score this resume text against this job posting using Noetrix ATS."
 
-> "Audit my resume file at `C:\Users\HP\Desktop\dhruv\Noetrix\sample_resume_alex_chen.pdf` against the Senior Backend role requirements."
+> "Audit my resume file at `C:\Users\HP\Desktop\dhruv\Noetrix\presentation\demo\sample_resume_alex_chen.pdf` against the Senior Backend role requirements."
 
 > "Rank these 3 candidate resumes against our DevOps job description and give me the leaderboard."
 

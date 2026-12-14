@@ -35,6 +35,7 @@ export default function CandidateEditorPage() {
   const [isTailoring, setIsTailoring] = useState(false);
   const [isRescoring, setIsRescoring] = useState(false);
   const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [newSkillInput, setNewSkillInput] = useState("");
 
   // Diff Modal State
@@ -79,6 +80,7 @@ export default function CandidateEditorPage() {
     const currentBullet = resume.work_experience[workIndex].bullets[bulletIndex];
     const bulletKey = `${workIndex}-${bulletIndex}`;
     setIsEnhancingBullet(bulletKey);
+    setActionError(null);
 
     try {
       const res = await enhanceBullet(
@@ -87,12 +89,13 @@ export default function CandidateEditorPage() {
         scoreResult?.missing_keywords || jd.must_have_skills
       );
 
-      const updated = { ...resume };
+      const updated = structuredClone(resume);
       updated.work_experience[workIndex].bullets[bulletIndex] = res.enhanced;
       setResume(updated);
       sessionStorage.setItem("noetrix_resume", JSON.stringify(updated));
     } catch (err) {
-      console.warn("Failed to enhance bullet:", err);
+      const msg = err instanceof Error ? err.message : "Failed to enhance bullet.";
+      setActionError(msg);
     } finally {
       setIsEnhancingBullet(null);
     }
@@ -123,14 +126,17 @@ export default function CandidateEditorPage() {
   };
 
   // Live Re-scoring
-  const handleRescore = async () => {
+  const handleRescore = async (resumeOverride?: ParsedResume) => {
+    const targetResume = resumeOverride ?? resume;
     setIsRescoring(true);
+    setActionError(null);
     try {
-      const res = await scoreResume(resume, jd);
+      const res = await scoreResume(targetResume, jd);
       setScoreResult(res);
       sessionStorage.setItem("noetrix_score", JSON.stringify(res));
     } catch (err) {
-      console.error("Failed to re-score resume:", err);
+      const msg = err instanceof Error ? err.message : "Failed to re-score resume.";
+      setActionError(msg);
     } finally {
       setIsRescoring(false);
     }
@@ -139,6 +145,7 @@ export default function CandidateEditorPage() {
   // Handle full AI tailoring trigger
   const handleTriggerTailoring = async () => {
     setIsTailoring(true);
+    setActionError(null);
     try {
       const res = await tailorResume(resume, jd, "balanced");
       setPendingTailoredResume(res.tailored_resume);
@@ -148,7 +155,8 @@ export default function CandidateEditorPage() {
       setTailorAddedKeywords(res.added_keywords);
       setIsDiffOpen(true);
     } catch (err) {
-      console.warn("Tailoring request did not complete:", err);
+      const msg = err instanceof Error ? err.message : "Tailoring request failed.";
+      setActionError(msg);
     } finally {
       setIsTailoring(false);
     }
@@ -157,16 +165,17 @@ export default function CandidateEditorPage() {
   // Commit selected diff enhancements
   const handleAcceptDiff = (selectedDiffs?: DiffItem[]) => {
     if (!pendingTailoredResume || !selectedDiffs) {
+      const nextResume = pendingTailoredResume ?? resume;
       if (pendingTailoredResume) {
         setResume(pendingTailoredResume);
         sessionStorage.setItem("noetrix_resume", JSON.stringify(pendingTailoredResume));
       }
       setIsDiffOpen(false);
-      handleRescore();
+      handleRescore(nextResume);
       return;
     }
 
-    const updated = { ...resume };
+    const updated = structuredClone(resume);
     selectedDiffs.forEach((d) => {
       if (d.section === "skills" && d.change_type === "added") {
         const skillsToAdd = d.modified.replace(/^Grounded from your project evidence:\s*/i, "").split(/,\s*/);
@@ -200,13 +209,14 @@ export default function CandidateEditorPage() {
     setResume(updated);
     sessionStorage.setItem("noetrix_resume", JSON.stringify(updated));
     setIsDiffOpen(false);
-    handleRescore();
+    handleRescore(updated);
   };
 
   // Export Tailored PDF
   const handleDownloadPDF = async () => {
     if (!resume) return;
     setIsExportingPDF(true);
+    setActionError(null);
     try {
       const blob = await exportTailoredPDF(resume, selectedTemplate);
       const url = window.URL.createObjectURL(blob);
@@ -219,7 +229,8 @@ export default function CandidateEditorPage() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      console.error("Failed to export PDF:", err);
+      const msg = err instanceof Error ? err.message : "Failed to export PDF.";
+      setActionError(msg);
     } finally {
       setIsExportingPDF(false);
     }
@@ -286,7 +297,7 @@ export default function CandidateEditorPage() {
           </div>
 
           <button
-            onClick={handleRescore}
+            onClick={() => handleRescore()}
             disabled={isRescoring}
             className="flex items-center gap-2 bg-canvas hover:bg-ink/5 border-2 border-ink px-4 py-2.5 rounded-full text-xs font-bold text-ink transition-colors shadow-sm"
           >
@@ -339,6 +350,13 @@ export default function CandidateEditorPage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="p-4 bg-accent-coral/20 border-2 border-accent-coral rounded-2xl text-xs font-semibold text-ink flex items-center justify-between">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} className="underline ml-4">Dismiss</button>
+        </div>
+      )}
 
       {/* Split View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

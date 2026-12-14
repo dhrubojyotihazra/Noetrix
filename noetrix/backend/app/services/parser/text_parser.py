@@ -113,24 +113,12 @@ def parse_education_entries(edu_lines: list[str]) -> list[EduEntry]:
 
     inst = edu_lines[0]
     deg = ""
+    deg_pattern = re.compile(
+        r"\b(?:bachelor|b\.tech|btech|b\.sc|b\.s|bs|b\.e|bca|master|m\.tech|mtech|m\.sc|m\.s|ms|mca|mba|phd|doctorate|degree|diploma)\b",
+        re.IGNORECASE,
+    )
     for el in edu_lines:
-        if any(
-            deg_kw in el.lower()
-            for deg_kw in [
-                "bachelor",
-                "b.tech",
-                "btech",
-                "b.s",
-                "bs",
-                "master",
-                "m.tech",
-                "m.s",
-                "ms",
-                "phd",
-                "degree",
-                "diploma",
-            ]
-        ):
+        if deg_pattern.search(el):
             deg = el
             break
 

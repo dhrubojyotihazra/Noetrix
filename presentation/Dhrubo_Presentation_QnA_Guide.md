@@ -74,4 +74,4 @@ We tested a benchmark corpus of 40 resumes (20 genuine engineering CVs + 10 adve
 Before your turn to speak:
 1. Open a browser tab with the live app: `https://noetrix-virid.vercel.app`
 2. Open a second tab with the live API health check: `https://noetrix-api.onrender.com/api/health`
-3. Have a sample resume PDF (`sample_resume_alex_chen.pdf`) ready on your desktop to drag and drop if the panel asks for a live demo.
+3. Have a sample resume PDF (`presentation/demo/sample_resume_alex_chen.pdf`) ready on your desktop to drag and drop if the panel asks for a live demo.

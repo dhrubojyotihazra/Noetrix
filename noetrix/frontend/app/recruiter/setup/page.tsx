@@ -36,18 +36,23 @@ Responsibilities:
   });
   const [mustHaveCapEnabled, setMustHaveCapEnabled] = useState(true);
   const [mustHaveCapValue, setMustHaveCapValue] = useState(50);
+  const [educationRequired, setEducationRequired] = useState("");
+  const [extractError, setExtractError] = useState<string | null>(null);
 
   const totalWeight = Object.values(weights).reduce((a, b) => a + b, 0);
 
   const handleAutoExtract = async () => {
     if (!jdText.trim()) return;
+    setExtractError(null);
     try {
       const parsed = await parseJDText(jdText, title);
       setMustHaves(parsed.must_have_skills);
       setNiceToHaves(parsed.nice_to_have_skills);
       if (parsed.min_experience_years > 0) setMinYears(parsed.min_experience_years);
+      if (parsed.education_required) setEducationRequired(parsed.education_required);
     } catch (err) {
-      console.error("Auto extraction error:", err);
+      const msg = err instanceof Error ? err.message : "Failed to extract skills from JD.";
+      setExtractError(msg);
     }
   };
 
@@ -61,6 +66,7 @@ Responsibilities:
       domain: "Technology",
       responsibilities: [],
       keywords: [...mustHaves, ...niceToHaves],
+      education_required: educationRequired,
     };
 
     const configObject: ScoringConfig = {
@@ -99,6 +105,11 @@ Responsibilities:
       </div>
 
       {/* Step 1: Requisition Definition */}
+      {extractError && (
+        <div className="p-4 bg-accent-coral/20 border-2 border-accent-coral rounded-2xl text-xs font-semibold text-ink">
+          {extractError}
+        </div>
+      )}
       <div className="border-2 border-ink rounded-3xl bg-card-surface p-8 shadow-sm space-y-6">
         <h2 className="font-display text-2xl uppercase tracking-wide text-ink">
           1. JOB REQUISITION DETAILS
@@ -146,7 +157,7 @@ Responsibilities:
               Mandatory Must-Have Skills ({mustHaves.length})
             </span>
             <span className="text-[11px] text-accent-coral font-bold">
-              Missing any triggers score cap
+              Covering &lt;50% triggers 50-pt cap
             </span>
           </div>
 
@@ -307,7 +318,7 @@ Responsibilities:
               Enforce 50-Point Must-Have Knockout Cap
             </span>
             <span className="text-[11px] text-ink/60">
-              Any candidate missing a mandatory skill has their overall score capped at {mustHaveCapValue}.
+              Candidates covering fewer than half (&lt;50%) of mandatory must-have skills have their overall score capped at {mustHaveCapValue}.
             </span>
           </div>
           <input

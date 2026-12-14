@@ -213,12 +213,14 @@ export default function RecruiterUploadPage() {
     if (!jd || !config || parsedResumes.length === 0) return;
 
     setIsProcessing(true);
+    setUploadError(null);
     try {
       const ranked = await rankResumes(parsedResumes, jd, config);
       sessionStorage.setItem("noetrix_ranked_results", JSON.stringify(ranked));
       router.push("/recruiter/results");
     } catch (err) {
-      console.error("Ranking error:", err);
+      const msg = err instanceof Error ? err.message : "Failed to rank candidates. Make sure the backend server is reachable.";
+      setUploadError(msg);
       setIsProcessing(false);
     }
   };

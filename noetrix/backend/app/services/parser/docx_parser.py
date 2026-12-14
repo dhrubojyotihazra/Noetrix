@@ -3,9 +3,15 @@
 import io
 import docx
 
-from app.schemas.resume import ParsedResume, WorkEntry, EduEntry
+from app.schemas.resume import ParsedResume
 from app.services.parser.contact_extractor import extract_contact_info
 from app.services.parser.section_detector import split_into_sections
+from app.services.parser.text_parser import (
+    parse_experience_or_projects,
+    parse_education_entries,
+    parse_certifications,
+    compute_text_confidence,
+)
 from app.nlp.tokenizer import word_boundary_match
 from app.nlp.tfidf import ALL_TAXONOMY_SKILLS
 
@@ -32,33 +38,10 @@ def parse_docx_bytes(file_bytes: bytes, filename: str = "resume.docx") -> Parsed
     contact = extract_contact_info(raw_text)
     sections = split_into_sections(raw_text)
 
-    # Work experience
-    work_entries: list[WorkEntry] = []
-    exp_lines = sections.get("experience", [])
-    if exp_lines:
-        current_work = WorkEntry(id="exp_1", title=exp_lines[0])
-        for line in exp_lines[1:]:
-            if line.startswith(("-", "•", "*", "–")) or len(line) > 30:
-                current_work.bullets.append(line.lstrip("-•*– ").strip())
-            else:
-                if current_work.bullets:
-                    work_entries.append(current_work)
-                    current_work = WorkEntry(id=f"exp_{len(work_entries)+1}", title=line)
-                else:
-                    current_work.company = line
-        if current_work.bullets or current_work.title:
-            work_entries.append(current_work)
-
-    # Education
-    edu_entries: list[EduEntry] = []
-    edu_lines = sections.get("education", [])
-    if edu_lines:
-        edu_entries.append(EduEntry(
-            id="edu_1",
-            institution=edu_lines[0],
-            degree=edu_lines[1] if len(edu_lines) > 1 else "",
-            bullets=edu_lines[2:]
-        ))
+    work_entries = parse_experience_or_projects(sections.get("experience", []), is_project=False)
+    project_entries = parse_experience_or_projects(sections.get("projects", []), is_project=True)
+    edu_entries = parse_education_entries(sections.get("education", []))
+    certifications = parse_certifications(sections)
 
     # Skills
     skills_lines = sections.get("skills", [])
@@ -68,13 +51,14 @@ def parse_docx_bytes(file_bytes: bytes, filename: str = "resume.docx") -> Parsed
         if word_boundary_match(skill, skills_text):
             extracted_skills.add(skill)
 
-    if len(extracted_skills) < 5:
+    if len(extracted_skills) < 8:
         lower_raw = raw_text.lower()
         for skill in ALL_TAXONOMY_SKILLS:
             if word_boundary_match(skill, lower_raw):
                 extracted_skills.add(skill)
 
     sections_detected = [k for k, v in sections.items() if len(v) > 0 and k != "header" and k != "other"]
+    confidence = compute_text_confidence(sections_detected, work_entries, project_entries, contact)
 
     return ParsedResume(
         filename=filename,
@@ -85,9 +69,9 @@ def parse_docx_bytes(file_bytes: bytes, filename: str = "resume.docx") -> Parsed
         work_experience=work_entries,
         education=edu_entries,
         skills=sorted(list(extracted_skills)),
-        projects=[],
-        certifications=sections.get("certifications", []),
-        parse_confidence=1.0 if len(sections_detected) >= 3 else 0.7,
+        projects=project_entries,
+        certifications=certifications,
+        parse_confidence=confidence,
         detected_columns=1,
         has_tables=has_tables
     )

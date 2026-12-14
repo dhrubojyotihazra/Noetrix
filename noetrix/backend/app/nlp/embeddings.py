@@ -1,7 +1,13 @@
 """Sentence embeddings using sentence-transformers (all-MiniLM-L6-v2) with lazy loading."""
 
 import logging
+import os
 import numpy as np
+
+# Prevent transformers from importing heavy TensorFlow runtime when only PyTorch is used
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 logger = logging.getLogger(__name__)
 

@@ -17,7 +17,6 @@ SYNONYM_MAP: dict[str, str] = {
     "tailwindcss": "tailwind css",
     
     # Cloud & DevOps
-    "aws": "amazon web services",
     "amazon web services": "aws",
     "gcp": "google cloud",
     "google cloud platform": "google cloud",
@@ -39,14 +38,11 @@ SYNONYM_MAP: dict[str, str] = {
     "gen ai": "generative ai",
     "llms": "llm",
     "large language models": "llm",
-    "nlp": "natural language processing",
     "natural language processing": "nlp",
-    "transformers": "hugging face",
     "huggingface": "hugging face",
     "distilbert": "transformers",
     "bert": "transformers",
     "opencv": "computer vision",
-    "cv": "computer vision",
     
     # Dev & Version Control
     "github": "git",

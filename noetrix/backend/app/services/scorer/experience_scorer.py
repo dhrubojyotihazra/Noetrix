@@ -38,22 +38,19 @@ def get_reference_date(ref_date: date | None = None) -> tuple[int, int]:
 
 
 def estimate_years_of_experience(resume: ParsedResume, reference_date: date | None = None) -> float:
-    """Estimate total years of experience by scanning dates strictly in work entries."""
+    """Estimate total unique years of experience across work entries with overlapping intervals merged."""
     curr_year, curr_month = get_reference_date(reference_date)
-    total_months = 0
+    intervals: list[tuple[int, int]] = []
 
-    # Search for date spans within each work entry
+    # Search for date spans in work entry dates (fallback to title/company only if dates empty)
     date_range_regex = re.compile(
         r"([a-z]{3,9}\.?\s+)?(20\d\d|19\d\d)\s*(?:-|–|—|to)\s*([a-z]{3,9}\.?\s+)?(20\d\d|19\d\d|present|current)",
         re.IGNORECASE
     )
 
-    work_texts = []
     for w in resume.work_experience:
-        work_texts.append(f"{w.title} {w.company} {w.dates} {' '.join(w.bullets)}")
-
-    for text in work_texts:
-        matches = date_range_regex.findall(text)
+        candidate_text = w.dates.strip() if (w.dates and date_range_regex.search(w.dates)) else f"{w.title} {w.company}"
+        matches = date_range_regex.findall(candidate_text)
         for m in matches:
             start_m_str, start_y_str, end_m_str, end_y_str = m
             try:
@@ -67,13 +64,23 @@ def estimate_years_of_experience(resume: ParsedResume, reference_date: date | No
                     end_y = int(end_y_str)
                     end_m = MONTH_MAP.get(end_m_str.strip().lower().replace(".", ""), 12) if end_m_str else 12
 
-                diff_months = (end_y - start_y) * 12 + (end_m - start_m) + 1
+                start_idx = start_y * 12 + (start_m - 1)
+                end_idx = end_y * 12 + (end_m - 1)
+                diff_months = end_idx - start_idx + 1
                 if 1 <= diff_months <= 480:
-                    total_months += diff_months
+                    intervals.append((start_idx, end_idx))
             except Exception:
                 continue
 
-    if total_months > 0:
+    if intervals:
+        intervals.sort()
+        merged: list[list[int]] = [[intervals[0][0], intervals[0][1]]]
+        for s_idx, e_idx in intervals[1:]:
+            if s_idx <= merged[-1][1] + 1:
+                merged[-1][1] = max(merged[-1][1], e_idx)
+            else:
+                merged.append([s_idx, e_idx])
+        total_months = sum((e - s + 1) for s, e in merged)
         return round(total_months / 12.0, 1)
 
     # Fallback: If roles exist but without explicit parseable dates, count 0.5 yrs per role/internship

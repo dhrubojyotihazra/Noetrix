@@ -20,7 +20,6 @@
 - Interactive Resume Tailor: https://noetrix-virid.vercel.app/candidate/editor
 - Recruiter Batch Door: https://noetrix-virid.vercel.app/recruiter/setup
 - Scoring Engine Documentation: https://noetrix-virid.vercel.app/how-scoring-works
-- Glassmorphism Monitoring Dashboard: https://noetrix-virid.vercel.app/dashboard
 - Open-Source GitHub Repository: https://github.com/dhrubojyotihazra/Noetrix
 - Backend OpenAPI Swagger Docs: https://noetrix-api.onrender.com/docs
 

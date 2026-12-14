@@ -62,6 +62,7 @@ export interface JDFeatures {
   domain: string;
   responsibilities: string[];
   keywords: string[];
+  education_required?: string;
 }
 
 export interface MetricScore {

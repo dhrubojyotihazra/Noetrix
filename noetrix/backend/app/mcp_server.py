@@ -30,6 +30,7 @@ from app.schemas.scoring import ScoringConfig, ScoreResult
 from app.schemas.resume import ParsedResume
 from app.schemas.jd import JDFeatures
 from app.services.scorer.engine import score_resume_against_jd
+from app.services.ranker import rank_resumes_batch
 from app.services.jd_parser import parse_job_description as internal_parse_jd
 from app.services.parser.text_parser import parse_resume_text
 from app.services.parser.file_parser import parse_resume_from_file
@@ -299,7 +300,7 @@ def rank_resumes(
     parsed_jd = internal_parse_jd(job_description)
     cfg = _build_scoring_config(weights, must_have_cap)
 
-    candidates = []
+    candidates: list[ParsedResume] = []
     for idx, item in enumerate(resumes):
         custom_name = item.get("name")
         resume_text = item.get("resume_text")
@@ -317,31 +318,28 @@ def rank_resumes(
         if custom_name:
             parsed_resume.contact.name = custom_name
 
-        score_res = score_resume_against_jd(parsed_resume, parsed_jd, cfg)
-        candidates.append((score_res, parsed_resume))
+        candidates.append(parsed_resume)
 
-    # Sort descending by overall score, tie-breaking by raw fit score
-    candidates.sort(key=lambda x: (x[0].overall_score, x[0].raw_fit_score), reverse=True)
+    ranked = rank_resumes_batch(candidates, parsed_jd, cfg)
+    score_by_filename = {
+        c.filename: score_resume_against_jd(c, parsed_jd, cfg)
+        for c in candidates
+    }
 
     leaderboard = []
-    for rank, (score_res, parsed_resume) in enumerate(candidates, start=1):
+    for r in ranked:
+        s_res = score_by_filename[r.filename]
         leaderboard.append({
-            "rank": rank,
-            "candidate_name": score_res.candidate_name,
-            "overall_score": round(score_res.overall_score, 1),
-            "match_band": score_res.match_band,
-            "is_capped": score_res.is_capped,
-            "matched_skills_count": len(score_res.matched_keywords),
-            "matched_keywords": score_res.matched_keywords[:8],
-            "missing_keywords": score_res.missing_keywords[:5],
-            "risk_flags": score_res.risk_flags,
-            "years_experience": round(
-                sum(
-                    # approximate years from experience score
-                    1.0 for _ in parsed_resume.work_experience
-                ) * 1.5,
-                1,
-            ),
+            "rank": r.rank,
+            "candidate_name": r.candidate_name,
+            "overall_score": round(r.overall_score, 1),
+            "match_band": r.match_band,
+            "is_capped": s_res.is_capped,
+            "matched_skills_count": len(s_res.matched_keywords),
+            "matched_keywords": s_res.matched_keywords[:8],
+            "missing_keywords": s_res.missing_keywords[:5],
+            "risk_flags": r.risk_flags,
+            "years_experience": r.years_experience,
         })
 
     return leaderboard

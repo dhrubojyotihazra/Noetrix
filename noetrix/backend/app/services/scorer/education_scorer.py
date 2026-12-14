@@ -11,11 +11,18 @@ DEGREE_HIERARCHY = {
     "master": (90.0, "Master's Degree"),
     "mba": (90.0, "MBA"),
     "ms": (90.0, "Master of Science"),
+    "m.sc": (90.0, "Master of Science"),
+    "m.tech": (90.0, "Master of Technology"),
+    "mtech": (90.0, "Master of Technology"),
+    "mca": (90.0, "Master of Computer Applications"),
     "bachelor": (80.0, "Bachelor's Degree"),
     "bs": (80.0, "Bachelor of Science"),
+    "b.sc": (80.0, "Bachelor of Science"),
     "ba": (80.0, "Bachelor of Arts"),
     "b.tech": (80.0, "Bachelor of Technology"),
+    "btech": (80.0, "Bachelor of Technology"),
     "b.e": (80.0, "Bachelor of Engineering"),
+    "bca": (80.0, "Bachelor of Computer Applications"),
     "associate": (60.0, "Associate Degree"),
     "diploma": (50.0, "Diploma")
 }

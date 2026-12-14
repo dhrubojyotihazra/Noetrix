@@ -39,20 +39,31 @@ GENERIC_NON_SKILLS = {
     "production", "data", "system", "systems", "project", "projects", "methods", "techniques",
     "approaches", "tasks", "task", "pipeline", "pipelines", "stack", "stacks", "architecture",
     "architectures", "infrastructure", "infrastructures", "process", "processes", "code",
-    "software", "hardware"
+    "software", "hardware",
+    # Boilerplate JD verbs/adjectives/nouns that are not technical skills
+    "proven", "ship", "collaborate", "critical", "product", "features", "feature",
+    "queries", "query", "response", "latency", "throughput", "scale", "improve",
+    "building", "developing", "scaling", "designing", "architecting", "implementing",
+    "maintaining", "writing", "automated", "modern", "responsive", "accessible",
+    "third", "party", "unit", "integration", "clean", "end", "full", "core", "caching"
 }
+
+# Stopword fragments produced if punctuation splits contractions (eliminates sklearn warning)
+_CLEAN_STOP_WORDS = STOP_WORDS | {
+    w.split("'")[0] for w in STOP_WORDS if "'" in w
+} | {"ll", "re", "ve", "don", "doesn", "didn", "can", "isn", "wasn", "weren", "hasn", "haven", "hadn", "won", "wouldn", "shouldn", "couldn", "mustn", "aren", "shan", "let"}
 
 
 def _is_filtered_noun(phrase: str) -> bool:
     """Check if phrase consists of valid nouns or noun phrases, excluding verbs/participles/adverbs."""
     words = phrase.split()
-    if any(w in STOP_WORDS or w in GENERIC_NON_SKILLS for w in words):
+    if any(w in _CLEAN_STOP_WORDS or w in GENERIC_NON_SKILLS for w in words):
         return False
     try:
         import nltk
         tags = nltk.pos_tag(words)
-        # Must not contain verbs, adverbs, prepositions, conjunctions, pronouns
-        if any(tag.startswith(("VB", "RB", "IN", "CC", "PRP", "MD")) for _, tag in tags):
+        # Reject verbs, adverbs, prepositions, conjunctions, pronouns, modals, adjectives
+        if any(tag.startswith(("VB", "RB", "IN", "CC", "PRP", "MD", "JJ")) for _, tag in tags):
             return False
         # Head word (last token) must be a noun
         return tags[-1][1].startswith("NN")
@@ -65,6 +76,7 @@ def _is_filtered_noun(phrase: str) -> bool:
 
 def extract_jd_keywords(jd_text: str, top_n: int = 20) -> list[str]:
     """Extract top domain skills and prominent unigrams/bigrams from JD, excluding generic words."""
+    import re
     if not jd_text.strip():
         return []
 
@@ -76,39 +88,48 @@ def extract_jd_keywords(jd_text: str, top_n: int = 20) -> list[str]:
         if skill not in GENERIC_NON_SKILLS and word_boundary_match(skill, lower_jd):
             found_skills.add(skill)
 
-    # 2. Extract prominent n-grams via TF-IDF (filtered against generic stopwords)
+    # 2. Extract prominent n-grams via TF-IDF per line/clause so tokens never fuse across bullets/punctuation.
+    # Run without pre-stripping stopwords so adjacent non-adjacent tokens never create synthetic bigrams.
     try:
-        combined_stops = list(STOP_WORDS.union(GENERIC_NON_SKILLS))
-        vectorizer = TfidfVectorizer(
-            ngram_range=(1, 2),
-            stop_words=combined_stops,
-            max_features=2000
-        )
-        tfidf_matrix = vectorizer.fit_transform([jd_text])
-        feature_names = vectorizer.get_feature_names_out()
-        scores = tfidf_matrix.toarray()[0]
+        clauses = [
+            c.strip()
+            for c in re.split(r"[\n\r\.\;\:\!\?\(\)\[\]\/\|•]+|(?:\s+-\s+)|(?:^-\s*)", jd_text, flags=re.MULTILINE)
+            if c.strip()
+        ]
+        if clauses:
+            vectorizer = TfidfVectorizer(
+                ngram_range=(1, 2),
+                stop_words=None,
+                max_features=2000
+            )
+            tfidf_matrix = vectorizer.fit_transform(clauses)
+            feature_names = vectorizer.get_feature_names_out()
+            scores = tfidf_matrix.max(axis=0).toarray()[0]
 
-        # Sort by importance
-        sorted_indices = scores.argsort()[::-1]
-        for idx in sorted_indices:
-            feat = feature_names[idx].strip().lower()
-            words = feat.split()
-            if len(feat) < 3 or feat.isnumeric():
-                continue
-            # Drop n-grams that contain stopwords or generic words
-            if any(w in STOP_WORDS or w in GENERIC_NON_SKILLS for w in words):
-                continue
-            if any(len(w) < 3 for w in words):
-                continue
+            sorted_indices = scores.argsort()[::-1]
+            for idx in sorted_indices:
+                feat = feature_names[idx].strip().lower()
+                words = feat.split()
+                if len(feat) < 3 or feat.isnumeric():
+                    continue
+                if any(w in _CLEAN_STOP_WORDS or w in GENERIC_NON_SKILLS for w in words):
+                    continue
+                if any(len(w) < 3 for w in words):
+                    continue
+                # Avoid redundant bigram when both parts are already matched taxonomy skills
+                if len(words) == 2 and all(w in found_skills for w in words):
+                    continue
+                # Avoid bare 'rest' when 'rest api' is already matched
+                if feat == "rest" and "rest api" in found_skills:
+                    continue
 
-            # Keep only taxonomy skills and filtered nouns
-            if feat in ALL_TAXONOMY_SKILLS:
-                found_skills.add(feat)
-            elif _is_filtered_noun(feat):
-                found_skills.add(feat)
+                if feat in ALL_TAXONOMY_SKILLS:
+                    found_skills.add(feat)
+                elif _is_filtered_noun(feat):
+                    found_skills.add(feat)
 
-            if len(found_skills) >= top_n:
-                break
+                if len(found_skills) >= top_n:
+                    break
     except Exception:
         pass
 

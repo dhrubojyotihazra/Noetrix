@@ -14,23 +14,8 @@ router = APIRouter(prefix="/api", tags=["Parsing"])
 
 def _parse_txt_content(content: bytes, filename: str) -> ParsedResume:
     text = content.decode("utf-8", errors="ignore")
-    from app.services.parser.contact_extractor import extract_contact_info
-    from app.services.parser.section_detector import split_into_sections
-    from app.nlp.tfidf import ALL_TAXONOMY_SKILLS
-    from app.nlp.tokenizer import word_boundary_match
-
-    contact = extract_contact_info(text)
-    sections = split_into_sections(text)
-    skills = [s for s in ALL_TAXONOMY_SKILLS if word_boundary_match(s, text.lower())]
-
-    return ParsedResume(
-        filename=filename,
-        raw_text=text,
-        contact=contact,
-        summary="\n".join(sections.get("summary", [])),
-        sections_detected=[k for k, v in sections.items() if v and k not in ("header", "other")],
-        skills=sorted(skills)
-    )
+    from app.services.parser.text_parser import parse_resume_text
+    return parse_resume_text(text, filename=filename)
 
 
 @router.post("/parse", response_model=ParsedResume)

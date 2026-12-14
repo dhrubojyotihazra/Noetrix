@@ -77,6 +77,11 @@ export function generateScoreReportPDF(result: ScoreResult): void {
     const metric = result.metrics[key];
     if (!metric) continue;
 
+    if (y > 265) {
+      doc.addPage();
+      y = 20;
+    }
+
     doc.setFont("helvetica", "bold");
     doc.setTextColor(12, 15, 23);
     doc.text(`${label}:`, margin, y);
@@ -90,12 +95,17 @@ export function generateScoreReportPDF(result: ScoreResult): void {
     y += 5;
     doc.setFont("helvetica", "normal");
     doc.setTextColor(80, 80, 80);
-    doc.text(metric.rationale.substring(0, 110), margin + 4, y);
+    const wrappedRationale = doc.splitTextToSize(metric.rationale, contentWidth - 4);
+    doc.text(wrappedRationale, margin + 4, y);
 
-    y += 8;
+    y += wrappedRationale.length * 4.5 + 4;
   }
 
   // Priority Fixes
+  if (y > 250) {
+    doc.addPage();
+    y = 20;
+  }
   y += 4;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
@@ -111,8 +121,13 @@ export function generateScoreReportPDF(result: ScoreResult): void {
   doc.setTextColor(12, 15, 23);
 
   result.priority_fixes.forEach((fix, idx) => {
-    doc.text(`${idx + 1}. ${fix}`, margin, y);
-    y += 6;
+    const wrappedFix = doc.splitTextToSize(`${idx + 1}. ${fix}`, contentWidth);
+    if (y + wrappedFix.length * 4.5 > 275) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.text(wrappedFix, margin, y);
+    y += wrappedFix.length * 4.5 + 2;
   });
 
   // Footer Disclaimer

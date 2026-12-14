@@ -39,7 +39,7 @@ export default function HowScoringWorksPage() {
               Extracts target technologies and domain terms from the job description and matches them using whole-word regex boundaries and canonical synonym graphs (e.g. K8s = Kubernetes).
             </p>
             <div className="bg-canvas p-3 rounded-xl border border-ink/10 text-[11px] text-ink/70">
-              <strong>Placement Weighting:</strong> Mentioned in experience bullets (1.0x weight) &gt; Skills section cloud (0.8x weight) &gt; General text/footer (0.5x weight). This mathematically penalizes keyword stuffing.
+              <strong>Placement Weighting:</strong> Mentioned in experience bullets (1.0x weight) &gt; Project bullets/tech stack (0.8x weight) &gt; Skills section list (0.5x weight) &gt; General text/footer (0.3x weight). This mathematically penalizes keyword stuffing.
             </div>
           </div>
 

@@ -36,11 +36,16 @@ def score_keywords(resume: ParsedResume, jd: JDFeatures, weight: float = 0.30) -
         b for w in resume.work_experience for b in w.bullets
     ).lower()
 
-    # 2. Skills section (0.5x weight to mitigate ungrounded keyword stuffing)
+    # 2. Project bullets & project technologies (0.8x weight - contextual proof for students/builders)
+    projects_text = " ".join([
+        " ".join(b for p in (resume.projects or []) for b in (p.bullets or [])),
+        " ".join(" ".join(p.technologies or []) for p in (resume.projects or [])),
+    ]).lower()
+
+    # 3. Skills section (0.5x weight to mitigate ungrounded keyword stuffing)
     skills_text = " ".join(resume.skills).lower()
 
-
-    # 3. General raw text (0.5x weight)
+    # 4. General raw text (0.3x weight)
     general_text = resume.raw_text.lower()
 
     total_weight_possible = len(unique_jd_skills) * 1.0
@@ -62,6 +67,15 @@ def score_keywords(resume: ParsedResume, jd: JDFeatures, weight: float = 0.30) -
                 placement_credit = 1.0
                 match_location = "experience bullets"
                 break
+
+        # Check in project bullets / tech stack (0.8x weight)
+        if not found and projects_text:
+            for syn in synonyms:
+                if word_boundary_match(syn, projects_text):
+                    found = True
+                    placement_credit = 0.8
+                    match_location = "project evidence"
+                    break
 
         # Check in skills section (0.5x weight to mitigate ungrounded keyword stuffing)
         if not found:

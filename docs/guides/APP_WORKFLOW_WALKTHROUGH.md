@@ -44,7 +44,7 @@ Noetrix solves the "black-box" dilemma of Applicant Tracking Systems by deliveri
 
 The user arrives at the Noetrix homepage featuring an editorial design system (Anton display typography, Warm Parchment canvas, and Deep Ink accents). The page introduces the app's zero-database, privacy-first ephemeral model and provides two primary entry points: **Scan my CV** (Candidate Door) and **Rank candidates** (Recruiter Door).
 
-![01 Landing Hero](screenshots/01_landing_hero.png)
+![01 Landing Hero](../screenshots/01_landing_hero.png)
 
 - **Header Status**: Ticker showing ephemeral memory status and zero server-side storage.
 - **Action Buttons**: Direct routes to `/candidate/analyze` and `/recruiter/setup`.
@@ -55,7 +55,7 @@ The user arrives at the Noetrix homepage featuring an editorial design system (A
 
 Navigating to **How Scoring Works** (`/how-scoring-works`) presents full algorithmic transparency. Noetrix rejects non-deterministic black-box LLM scoring in favor of verifiable heuristic scoring rules.
 
-![02 How Scoring Works](screenshots/02_how_scoring_works.png)
+![02 How Scoring Works](../screenshots/02_how_scoring_works.png)
 
 - **Hard-Skill Keyword Match (30%)**: TF-IDF extraction with whole-word regex boundaries and placement weighting (experience bullets = 1.0x, skill list = 0.8x, footer = 0.5x).
 - **Semantic Narrative Fit (20%)**: 384-dimensional dense sentence embeddings (`all-MiniLM-L6-v2`) measuring contextual overlap between JD duties and experience.
@@ -71,12 +71,12 @@ Navigating to **How Scoring Works** (`/how-scoring-works`) presents full algorit
 On the **Candidate Scanner** (`/candidate/analyze`), the applicant uploads their CV (PDF, DOCX, or TXT) and pastes the target Job Description or clicks a pre-configured role preset (e.g. *Senior Backend Engineer* or *Fullstack Developer*).
 
 #### Empty State:
-![03 Candidate Upload Empty](screenshots/03_candidate_upload_empty.png)
+![03 Candidate Upload Empty](../screenshots/03_candidate_upload_empty.png)
 
 #### Ingested & Ready State:
 When `sample_resume_alex_chen.pdf` is uploaded and **Preset 1** is selected, the parser verifies document integrity, shows file size, and activates the **Analyze & Generate Report** action.
 
-![04 Candidate Upload Filled](screenshots/04_candidate_upload_filled.png)
+![04 Candidate Upload Filled](../screenshots/04_candidate_upload_filled.png)
 
 ---
 
@@ -84,7 +84,7 @@ When `sample_resume_alex_chen.pdf` is uploaded and **Preset 1** is selected, the
 
 Clicking **Analyze & Generate Report** executes the deterministic engine via the FastAPI backend and navigates to `/candidate/report`.
 
-![05 Candidate Score Overview](screenshots/05_candidate_score_overview.png)
+![05 Candidate Score Overview](../screenshots/05_candidate_score_overview.png)
 
 - **Overall Score**: Alex Chen achieved **85.3 / 100** (**Strong Match**).
 - **Top Prioritized Fixes**: Actionable recommendations alerting the candidate to missing target skills (`proven building`, `queries improve`, `scale distributed`).
@@ -96,7 +96,7 @@ Clicking **Analyze & Generate Report** executes the deterministic engine via the
 
 Scrolling down reveals the **Parser Transparency Inspector**, inspired by OpenResume. This view demonstrates how an ATS parser strips visual styling, graphic layouts, and typography to extract plain text tokens.
 
-![06 What the ATS Sees](screenshots/06_candidate_what_the_ats_sees.png)
+![06 What the ATS Sees](../screenshots/06_candidate_what_the_ats_sees.png)
 
 - **Extracted Contact**: Alex Chen, `alex.chen@example.com`.
 - **Layout Column Detection**: 1 Column (Clean / Single-column ATS safe).
@@ -109,7 +109,7 @@ Scrolling down reveals the **Parser Transparency Inspector**, inspired by OpenRe
 
 The audit report provides granular audits of technical keyword overlap and action verb strength.
 
-![07 Candidate Skills and Impact](screenshots/07_candidate_skills_and_impact.png)
+![07 Candidate Skills and Impact](../screenshots/07_candidate_skills_and_impact.png)
 
 - **Matched Technologies (17)**: Highlighted in green badges (`docker`, `fastapi`, `postgresql`, `python`, `kubernetes`, `redis`, `aws`, `microservices`).
 - **Missing Technical Skills (9)**: Highlighted in coral pills (`proven building`, `scale distributed`, `ship critical`).
@@ -121,7 +121,7 @@ The audit report provides granular audits of technical keyword overlap and actio
 
 Clicking **Open AI Resume Editor** leads to `/candidate/editor`. This live workspace syncs with session memory, displaying the candidate's parsed summary, skills, and work experience bullets with a live ATS score gauge.
 
-![08 Candidate Editor Overview](screenshots/08_candidate_editor_overview.png)
+![08 Candidate Editor Overview](../screenshots/08_candidate_editor_overview.png)
 
 - **Live Score Gauge**: Displays current 85.3% score.
 - **Template Switcher**: Offers ATS-safe templates (Classic Academic, Modern Minimal, Technical Compact, Executive).
@@ -133,7 +133,7 @@ Clicking **Open AI Resume Editor** leads to `/candidate/editor`. This live works
 
 Candidates can strengthen passive bullets or add verified technical skills with one click.
 
-![09 Candidate Editor Bullet Enhanced](screenshots/09_candidate_editor_bullet_enhanced.png)
+![09 Candidate Editor Bullet Enhanced](../screenshots/09_candidate_editor_bullet_enhanced.png)
 
 - **Skill Added**: Adding `distributed systems` instantly appends it to the candidate's skills list.
 - **Sparkle Action**: Clicking the Sparkle icon (*Strengthen action verb*) applies Google's XYZ formula to convert passive phrasing into high-impact metric statements.
@@ -144,7 +144,7 @@ Candidates can strengthen passive bullets or add verified technical skills with 
 
 Clicking **Tailor Experience** computes optimal grounded bullet enhancements and opens the **Tailoring Diff Modal**.
 
-![10 Candidate Tailor Diff Modal](screenshots/10_candidate_tailor_diff_modal.png)
+![10 Candidate Tailor Diff Modal](../screenshots/10_candidate_tailor_diff_modal.png)
 
 - **Score Delta Preview**: Visualizes estimated score change (85.3% → 85.6%, **+0.3 pts Estimated Gain**).
 - **Word-Level Diffs**: Color-coded inline changes (coral strikethrough for deleted text; green highlight for grounded additions).
@@ -156,7 +156,7 @@ Clicking **Tailor Experience** computes optimal grounded bullet enhancements and
 
 Applying the selected diffs triggers real-time rescoring, updating the live ATS score to **85.6%**. The candidate can export a clean, ATS-compliant PDF or plain-text document.
 
-![11 Candidate Editor Rescored](screenshots/11_candidate_editor_rescored.png)
+![11 Candidate Editor Rescored](../screenshots/11_candidate_editor_rescored.png)
 
 ---
 
@@ -166,7 +166,7 @@ Applying the selected diffs triggers real-time rescoring, updating the live ATS 
 
 Navigating to `/recruiter/setup` enables recruiters to define the candidate evaluation rubric:
 
-![12 Recruiter Requisition Setup](screenshots/12_recruiter_requisition_setup.png)
+![12 Recruiter Requisition Setup](../screenshots/12_recruiter_requisition_setup.png)
 
 - **Job Title & Requirements**: Auto-extract or manually configure must-have technical skills (`python`, `fastapi`, `docker`, `postgresql`).
 - **Custom Dimension Weights**: Sliders to tailor weight distribution across the 6 metrics (e.g. Keyword Match 30%, Semantic Fit 20%, Experience 20%).
@@ -178,7 +178,7 @@ Navigating to `/recruiter/setup` enables recruiters to define the candidate eval
 
 Clicking **Save Requisition & Proceed to Upload** opens `/recruiter/upload`. Recruiters can batch-upload up to 50 CVs simultaneously or load the built-in 5-candidate demo pool.
 
-![13 Recruiter Upload Batch](screenshots/13_recruiter_upload_batch.png)
+![13 Recruiter Upload Batch](../screenshots/13_recruiter_upload_batch.png)
 
 - **Applicant Queue**: Alice Walker (Senior Backend), Bob Miller (Junior Dev), Carol Danvers (Frontend), David Zhang (DevOps Lead), Elena Rostova (Fullstack).
 - **Status Badges**: Shows parsed skill counts per applicant before scoring.
@@ -189,7 +189,7 @@ Clicking **Save Requisition & Proceed to Upload** opens `/recruiter/upload`. Rec
 
 Clicking **Score & Rank 5 Candidates** processes the entire applicant batch through the 6-dimension engine and deterministic tie-breaking hierarchy (`score` → `must-have coverage` → `keyword score` → `experience score` → `impact score` → `FIFO`).
 
-![14 Recruiter Leaderboard](screenshots/14_recruiter_leaderboard.png)
+![14 Recruiter Leaderboard](../screenshots/14_recruiter_leaderboard.png)
 
 - **Rank #1: Alice Walker** – **95.6%** (Strong Fit · 100% Must-Have Match)
 - **Rank #2: Elena Rostova** – **74.3%** (Moderate Fit · 100% Must-Have Match)
@@ -205,7 +205,7 @@ Clicking **Score & Rank 5 Candidates** processes the entire applicant batch thro
 
 Clicking **Inspect** on any applicant row opens the **Candidate Dossier Drawer** right beside the leaderboard:
 
-![15 Recruiter Candidate Dossier Drawer](screenshots/15_recruiter_candidate_dossier_drawer.png)
+![15 Recruiter Candidate Dossier Drawer](../screenshots/15_recruiter_candidate_dossier_drawer.png)
 
 - **Evidence & Metric Scorecard**: Deep-dive rationale and direct text snippets for all 6 dimensions.
   - *Keyword Match (97.1%)*: Matched `python` in experience bullets.

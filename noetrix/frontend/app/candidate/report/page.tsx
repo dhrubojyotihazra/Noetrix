@@ -254,6 +254,19 @@ export default function CandidateReportPage() {
                 </div>
               </div>
             </div>
+
+            {explanation.fixes && explanation.fixes.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-ink/10">
+                <span className="text-xs font-bold uppercase text-ink/70 tracking-wider block">
+                  Recommended Action Fixes
+                </span>
+                <ul className="space-y-1.5 text-xs text-ink/80 list-disc list-inside">
+                  {explanation.fixes.map((fix, idx) => (
+                    <li key={idx}>{fix}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         ) : (
           !loadingExplanation && (

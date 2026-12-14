@@ -250,7 +250,7 @@ export default function HomePage() {
             </h2>
             <div className="pt-4">
               <Link
-                href="/candidate/setup"
+                href="/candidate/analyze"
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent-yellow hover:underline"
               >
                 <span>Scan my CV</span>
