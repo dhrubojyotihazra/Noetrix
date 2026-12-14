@@ -46,10 +46,10 @@
      - Found only in **general raw text** → `0.3x` credit
    - Score = `min(100.0, round((accumulated_score / len(unique_jd_skills)) * 100.0, 1))`.
 2. **Semantic Fit (`20%`, `semantic_scorer.py` + `embeddings.py`):**
-   - Encodes JD text vs candidate narrative (`summary + work titles/bullets + projects`, max 400 words each) using **`sentence-transformers/all-MiniLM-L6-v2`** (384-dimensional embeddings on CPU).
+   - Encodes JD text vs candidate narrative (`summary + work titles/bullets + projects`, max 400 words each) using **`sentence-transformers/all-MiniLM-L6-v2`** (384-dimensional embeddings on CPU) when adequate RAM is available.
    - Linearly maps realistic cosine range `[0.15, 0.65]` to `[0%, 100%]`:
      `score = clamp((cos - 0.15) / 0.50, 0, 1) * 100`
-   - **Fallback if OOM/offline:** Calibrated TF-IDF `(1,2)`-gram cosine (`min(0.95, max(0.10, cos * 1.1 + 0.12))`), then scaled token Jaccard.
+   - **Constrained-RAM / Render Free-Tier Mode (`SEMANTIC_MODE=tfidf` or `RENDER=true`):** Combines CV-filler-filtered unigram TF-IDF cosine + baseline-subtracted `char_wb` (3–5) n-gram cosine + coarse domain-topic histogram cosine (`min(0.95, max(0.10, cos_uni * 0.95 + cos_char * 0.45 + (cos_topic ** 0.5) * 0.42 + 0.05))`), calibrated directly against MiniLM's output scale so regression bands (`strong`/`moderate`/`weak`) hold without exceeding Render's 512 MB RAM ceiling.
 3. **Experience (`20%`, `experience_scorer.py`):**
    - **`60%` Tenure:** Extracts date spans (`YYYY - YYYY/Present`) from work entries, **merges overlapping month intervals** so parallel internships don't double-count, and divides `est_years / req_years` (capped at `100.0`; `100.0` if `req_years <= 0`).
    - **`40%` Action Verbs:** Checks first 3 words of each work bullet against 63 `ACTION_VERBS`. `verb_score = min(100.0, 30.0 + (action_verb_count / total_bullets) * 70.0)`.
@@ -81,7 +81,7 @@
 > *Raw MiniLM cosine similarity between two real documents rarely spans 0 to 1: unrelated texts often still score ~0.10–0.15, while strong real resume-JD matches typically fall around 0.60–0.70. Without calibration, a great candidate looks like "65%" while an unrelated sales CV looks like "20%". Linearly mapping `[0.15, 0.65]` to `[0%, 100%]` calibrates Semantic Fit onto the same 0–100 scale as the other five metrics.*
 
 **Q2: How do you stop a candidate who dumps all JD keywords at the bottom of their CV ("keyword stuffer")?**  
-> *Three defenses work together: (1) Keywords only in the skills list earn `0.5x` credit (and raw text `0.3x`), not `1.0x`. (2) The 50% Soft Knockout checks for contextual proof **outside** the skills list (`outside_skills_text`); if they lack `<50%` contextual must-haves, they are hard-capped at `50.0` in the `weak` band. (3) In `scripts/run_regression.py`, `cv_04_keyword_stuffer` scores `48.2%` (`weak`), and a keyword-stuffed sales CV is held `<= 50.0` (`weak`).*
+> *Three defenses work together: (1) Keywords only in the skills list earn `0.5x` credit (and raw text `0.3x`), not `1.0x`. (2) The 50% Soft Knockout checks for contextual proof **outside** the skills list (`outside_skills_text`); if they lack `<50%` contextual must-haves, they are hard-capped at `50.0` in the `weak` band. (3) In `scripts/run_regression.py`, `cv_04_keyword_stuffer` scores `47.8%` (`weak`) under MiniLM (`44.4%` in Render mode), and a keyword-stuffed sales CV is held `<= 50.0` (`weak`).*
 
 **Q3: Why a "Soft Knockout" cap at 50 instead of hard-rejecting with 0?**  
 > *A hard 0 hides borderline candidates who may simply use alternative terminology or have transferable skills. Capping at 50 (`weak` band) keeps qualified candidates at the top while keeping capped profiles visible in the recruiter leaderboard for human oversight.*
@@ -90,7 +90,7 @@
 > *They solve complementary problems. TF-IDF + taxonomy word-boundary matching catches exact hard skills (`FastAPI`, `PostgreSQL`, `Docker`) that dense embeddings blur together, while MiniLM captures semantic paraphrases (`"built REST microservices"` vs `"engineered distributed backend APIs"`). Also, TF-IDF acts as our zero-RAM deterministic fallback if MiniLM exceeds Render's 512 MB limit.*
 
 **Q5: What bugs did we fix in Scoring & NLP during final review?**  
-> *1) Fixed `tfidf.py` so TF-IDF runs per line/clause without pre-stripping stopwords—eliminating cross-bullet junk keywords like `"proven building"` or `"postgresql proven"` and raising rules JD precision to 92.5%. 2) Fixed `synonyms.py` cyclic maps (`aws`/`nlp`) and removed `"cv" -> "computer vision"`. 3) Merged overlapping job date intervals in `experience_scorer.py` and stopped scanning bullets for years. 4) Added `0.8x` project-evidence weighting in `keyword_scorer.py` and `B.Tech/M.Tech` support in `education_scorer.py`.*
+> *1) Fixed `tfidf.py` so TF-IDF runs per line/clause without pre-stripping stopwords and blocks split sub-fragments of multi-part taxonomy skills (`_matched_multiword_subfragments`)—eliminating cross-bullet junk keywords like `"proven building"`, `"postgresql proven"`, `"scikit"`, and `"face"`, raising rules JD precision to 92.5%. 2) Fixed `synonyms.py` cyclic maps (`aws`/`nlp`), mapped `"rest apis" -> "rest api"`, and removed `"cv" -> "computer vision"`. 3) Merged overlapping job date intervals in `experience_scorer.py` and stopped scanning bullets for years. 4) Added `0.8x` project-evidence weighting in `keyword_scorer.py` and `B.Tech/M.Tech` support in `education_scorer.py`.*
 
 ---
 

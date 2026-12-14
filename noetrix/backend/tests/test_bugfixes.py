@@ -44,10 +44,37 @@ Responsibilities:
         "postgresql proven",
         "latency collaborate",
         "python fastapi",
+        "architect",
+        "engineers",
+        "api",
     ]:
         assert bad not in kws, f"Junk keyword leaked: {bad}"
     for good in ["python", "fastapi", "docker", "postgresql", "aws", "kubernetes", "redis"]:
         assert good in kws
+
+
+def test_memory_constrained_semantic_fallback_preserves_regression_bands(monkeypatch):
+    import app.nlp.embeddings as emb
+    from scripts.run_regression import build_canonical_sample_cvs
+    from app.services.jd_parser import parse_job_description
+    from app.services.scorer.engine import score_resume_against_jd
+    import json
+    from pathlib import Path
+
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setattr(emb, "_MODEL", None)
+    monkeypatch.setattr(emb, "_MODEL_LOAD_FAILED", False)
+
+    assert emb.get_embedding_model() is None
+    labels_path = Path(__file__).resolve().parent.parent / "data" / "samples" / "jd_labels.json"
+    jds = json.loads(labels_path.read_text(encoding="utf-8"))
+    jd = parse_job_description(jds[0]["text"])
+    cvs = {cv.filename: score_resume_against_jd(cv, jd) for cv in build_canonical_sample_cvs()}
+
+    assert cvs["cv_01_strong_ml_engineer.json"].match_band == "strong"
+    assert cvs["cv_01_strong_ml_engineer.json"].overall_score >= 75.0
+    assert cvs["cv_04_keyword_stuffer.json"].match_band == "weak"
+    assert cvs["cv_06_non_technical.json"].match_band == "weak"
 
 
 def test_experience_scorer_merges_overlapping_intervals_and_ignores_bullets():

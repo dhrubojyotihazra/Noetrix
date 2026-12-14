@@ -2,6 +2,7 @@
 
 SYNONYM_MAP: dict[str, str] = {
     # Languages & Frameworks
+    "rest apis": "rest api",
     "js": "javascript",
     "ts": "typescript",
     "golang": "go",

@@ -45,13 +45,27 @@ GENERIC_NON_SKILLS = {
     "queries", "query", "response", "latency", "throughput", "scale", "improve",
     "building", "developing", "scaling", "designing", "architecting", "implementing",
     "maintaining", "writing", "automated", "modern", "responsive", "accessible",
-    "third", "party", "unit", "integration", "clean", "end", "full", "core", "caching"
+    "third", "party", "unit", "integration", "clean", "end", "full", "core", "caching",
+    "architect", "engineers", "developers", "assist"
 }
 
 # Stopword fragments produced if punctuation splits contractions (eliminates sklearn warning)
 _CLEAN_STOP_WORDS = STOP_WORDS | {
     w.split("'")[0] for w in STOP_WORDS if "'" in w
 } | {"ll", "re", "ve", "don", "doesn", "didn", "can", "isn", "wasn", "weren", "hasn", "haven", "hadn", "won", "wouldn", "shouldn", "couldn", "mustn", "aren", "shan", "let"}
+
+
+def _matched_multiword_subfragments(found_skills: set[str]) -> set[str]:
+    """Collect non-taxonomy sub-tokens of matched multi-part skills to block split fragments like 'scikit' or 'face'."""
+    import re
+    fragments: set[str] = set()
+    for skill in found_skills:
+        if any(sep in skill for sep in (" ", "-", "/", ".")):
+            for tok in re.findall(r"[a-z0-9]+", skill.lower()):
+                if len(tok) >= 2 and tok not in ALL_TAXONOMY_SKILLS:
+                    fragments.add(tok)
+                    fragments.add(f"{tok}s")
+    return fragments
 
 
 def _is_filtered_noun(phrase: str) -> bool:
@@ -85,7 +99,10 @@ def extract_jd_keywords(jd_text: str, top_n: int = 20) -> list[str]:
     # 1. Match against known taxonomy skills
     lower_jd = jd_text.lower()
     for skill in ALL_TAXONOMY_SKILLS:
-        if skill not in GENERIC_NON_SKILLS and word_boundary_match(skill, lower_jd):
+        if skill not in GENERIC_NON_SKILLS and (
+            word_boundary_match(skill, lower_jd)
+            or (skill == "rest api" and word_boundary_match("rest apis", lower_jd))
+        ):
             found_skills.add(skill)
 
     # 2. Extract prominent n-grams via TF-IDF per line/clause so tokens never fuse across bullets/punctuation.
@@ -107,6 +124,7 @@ def extract_jd_keywords(jd_text: str, top_n: int = 20) -> list[str]:
             scores = tfidf_matrix.max(axis=0).toarray()[0]
 
             sorted_indices = scores.argsort()[::-1]
+            subfragments = _matched_multiword_subfragments(found_skills)
             for idx in sorted_indices:
                 feat = feature_names[idx].strip().lower()
                 words = feat.split()
@@ -116,11 +134,12 @@ def extract_jd_keywords(jd_text: str, top_n: int = 20) -> list[str]:
                     continue
                 if any(len(w) < 3 for w in words):
                     continue
+                if feat == "rest apis":
+                    feat = "rest api"
+                if feat not in ALL_TAXONOMY_SKILLS and any(w in subfragments for w in words):
+                    continue
                 # Avoid redundant bigram when both parts are already matched taxonomy skills
                 if len(words) == 2 and all(w in found_skills for w in words):
-                    continue
-                # Avoid bare 'rest' when 'rest api' is already matched
-                if feat == "rest" and "rest api" in found_skills:
                     continue
 
                 if feat in ALL_TAXONOMY_SKILLS:
@@ -133,10 +152,13 @@ def extract_jd_keywords(jd_text: str, top_n: int = 20) -> list[str]:
     except Exception:
         pass
 
-    # Ensure no generic non-skills slip through, keeping only taxonomy skills and filtered nouns
+    # Ensure no generic non-skills or split multi-word fragments slip through
+    subfragments = _matched_multiword_subfragments(found_skills)
     clean_skills = [
         s for s in found_skills
-        if s not in GENERIC_NON_SKILLS and (s in ALL_TAXONOMY_SKILLS or _is_filtered_noun(s))
+        if s not in GENERIC_NON_SKILLS
+        and not (s not in ALL_TAXONOMY_SKILLS and any(w in subfragments for w in s.split()))
+        and (s in ALL_TAXONOMY_SKILLS or _is_filtered_noun(s))
     ]
     return sorted(clean_skills)[:top_n]
 

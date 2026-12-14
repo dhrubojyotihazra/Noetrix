@@ -35,17 +35,16 @@
 3. **Upload & Security Guardrails:**
    - Rejects missing filenames (`400`), rejects legacy `.doc` with actionable guidance (`400`), allows only `.pdf`, `.docx`, `.txt` (`400` otherwise), enforces `MAX_UPLOAD_SIZE_MB` (default `5.0 MB` → `413 Payload Too Large`).
    - CORS in `app/main.py` does **not** use wildcard `"*"`; reads `ALLOWED_ORIGINS` (`http://localhost:3000,https://noetrix.vercel.app`) and `ALLOWED_ORIGIN_REGEX` (`https://.*\.vercel\.app`) so preview deployments also work safely.
-4. **Render 512 MB Free-Tier Memory Mitigation:**
-   - `sentence-transformers` (`all-MiniLM-L6-v2`) + PyTorch needs ~350–450 MB RAM.
-   - Safeguard 1: Lazy model loading on first semantic scoring call (`app/nlp/embeddings.py`), not at process boot (so `/api/health` responds instantly and passes Render health checks).
-   - Safeguard 2: `USE_TF=0` / `TRANSFORMERS_NO_TF=1` prevents importing TensorFlow if present.
-   - Safeguard 3: Automatic deterministic fallback to sublinear TF-IDF bigram cosine similarity if `SentenceTransformer` cannot allocate RAM.
+4. **Render 512 MB Free-Tier Memory Mitigation (Live Fix):**
+   - `sentence-transformers` (`all-MiniLM-L6-v2`) + PyTorch allocates >512 MB RAM on Render Free Tier, causing Linux `SIGKILL` OOM (HTTP `502` on `/api/score` and `/api/rank`) before Python `try/except` can catch it.
+   - Fix (`app/nlp/embeddings.py` + `render.yaml`): Added `SEMANTIC_MODE` (`auto` / `minilm` / `tfidf`) and automatic constrained-memory detection (`RENDER=true` or Linux cgroup limit `< 1.2 GB`). On Render Free Tier, it skips importing PyTorch/MiniLM entirely and uses our calibrated unigram TF-IDF + baseline-subtracted 3–5 char-ngram + coarse domain-topic cosine scorer (`cos_uni * 0.95 + cos_char * 0.45 + (cos_topic ** 0.5) * 0.42 + 0.05`), keeping RAM low and latency sub-50 ms while running full MiniLM locally (`SEMANTIC_MODE=auto`/`minilm`).
+   - Also set `USE_TF=0` / `TRANSFORMERS_NO_TF=1` to avoid loading TensorFlow when PyTorch is used.
 5. **MCP (Model Context Protocol) Server:**
    - `FastMCP("noetrix-ats")` over `stdio` exposes 7 tools (`score_resume`, `score_resume_file`, `parse_resume`, `parse_resume_file`, `parse_job_description`, `rank_resumes`, `explain_score`) with all logs redirected to `stderr` so `stdout` stays pure JSON-RPC.
 6. **Verified Benchmarks & Test Suite:**
-   - Full `pytest` suite: **84 passing tests** across 13 test files (`tests/test_bugfixes.py` included).
+   - Full `pytest` suite: **85 passing tests** across 13 test files (`tests/test_bugfixes.py` included).
    - GenAI eval (`eval_genai.py`, `LLM_MODE=off`): **92.5%** Mean Precision, **87.8%** Mean Recall, **90.1%** Mean F1 across 6 JDs, **0.0%** post-validation hallucinations across 20 bullets.
-   - **Important note vs older printed slides:** Older slides mention `LLaMA 3.3 70B` and `71/71` tests; in the live deployed config (`render.yaml`), the Groq model is `openai/gpt-oss-20b` (with `LLM_MODE` toggleable) and the updated suite has **84** passing tests.
+   - **Important note vs older printed slides:** Older slides mention `LLaMA 3.3 70B` and `71/71` tests; in the live deployed config (`render.yaml`), the Groq model is `openai/gpt-oss-20b` (with `LLM_MODE` toggleable) and the updated suite has **85** passing tests.
 
 ---
 
