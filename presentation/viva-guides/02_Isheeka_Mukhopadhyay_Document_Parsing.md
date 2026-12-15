@@ -1,98 +1,101 @@
-# Viva Preparation Guide — Isheeka Mukhopadhyay
+# Viva & Presentation Study Guide — Isheeka Mukhopadhyay
 **Role:** Document Parsing  
-**Roll No:** `23010333041` | **Student Code:** `BWU/BTD/23/042`  
-**Course / Capstone:** Generative AI & LLMs — Brainware University & Ardent Computech Pvt. Ltd. (Mentor: Mr. Mahendra Dutta)
+**Roll No.:** `23010333041` | **Student Code:** `BWU/BTD/23/042`  
+**Course:** Industry Internship on Generative AI and Large Language Models (`PROJ-CSD781`) — B.Tech CSE (Data Science)  
+**Institution & Host:** Brainware University (Dept. of CSE — Cyber Security & Data Science) · Ardent Computech Pvt. Ltd. (`17 Jul – 26 Oct 2026`, Mentor: **Mr. Mahendra Dutta**)  
+**Live Deployment:** Frontend `https://noetrix-virid.vercel.app/` · Backend `https://noetrix-api.onrender.com/docs` · Repo `https://github.com/dhrubojyotihazra/Noetrix`
 
 ---
 
-## 1. Your 30-Second Opening Pitch
-> *"I am Isheeka Mukhopadhyay, and I built the **Document Parsing Pipeline** in Noetrix. My module turns messy, unstructured PDF, DOCX, and plain-text resumes—and raw job descriptions—into clean, validated `ParsedResume` and `JDFeatures` data structures. It extracts contact info, sections, wrapped bullet points, graduation dates, and skills, while also detecting ATS layout hazards like multi-column sidebars and embedded tables that silently break real-world ATS software."*
+## 1. Your Exact PPT Edits (10-Slide Internship Deck)
+
+Before presenting, edit **only two places** in the shared 10-slide presentation template:
+
+- **Slide 1 (Cover):** Change the presenter line to:  
+  `Isheeka Mukhopadhyay • BWU/BTD/23/042 • Roll No. 23010333041`
+- **Slide 8 (`Implementation & my role` box):** Replace the box text with:  
+  > **My documented role:** Document Parsing & Layout Analysis.  
+  > **Stack:** Python · FastAPI · pdfplumber · python-docx · Regex & Taxonomy Matching · `rapidfuzz` Hybrid Recovery (`openai/gpt-oss-20b`).  
+  > **Deployment:** Vercel frontend + Render API (`/api/parse`, `/api/parse-jd`, "What the ATS Sees").
 
 ---
 
-## 2. Files & Modules You Own (Know Exact Names)
+## 2. Format Strategy: Group vs Individual Presentation
+
+- **If presented together:** You explain **Problem/Portals & Parsing (`Slides 4–5` / Stage 1 Ingest)** and demo **"What the ATS Sees"** on `/candidate/report`.
+- **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, giving **Slide 8 (`Implementation & my role`)** your strongest deep dive into layout detection, wrapped bullet joining, and why parsing uses rules first with AI only as a verified fallback.
+
+---
+
+## 3. Slide-by-Slide Individual Presentation Script (10 Slides)
+
+- **Slide 1 — Cover (`20s`):** *"Good morning/afternoon everyone. I am Isheeka Mukhopadhyay (`BWU/BTD/23/042`), and today I am presenting **Noetrix** — our explainable resume screening and tailoring platform built during our industrial internship at Ardent Computech Pvt. Ltd. under Mr. Mahendra Dutta."*
+- **Slide 2 — Index (`10s`):** *"We will cover the hiring problem and internship objectives, our Candidate and Recruiter portals, system architecture, deterministic scoring math, GenAI safety guardrails, empirical results including my document parsing work, and references."*
+- **Slide 3 — Internship & Project Context (`35s`):** *"Traditional ATS scanners break silently before scoring even starts—especially on two-column layouts, tables, and unconventional formatting—leaving applicants rejected without feedback, while raw LLMs hallucinate facts. Noetrix solves this by turning opaque filtering into verifiable, evidence-backed extraction and scoring across PDF, DOCX, and plain text."*
+- **Slide 4 — Candidate & Recruiter Experience (`40s`):** *"Noetrix serves both sides through a single scoring core. Candidates upload a resume, inspect 'What the ATS Sees' so they can spot parsed sections, layout warnings, and missing skills immediately, and refine bullets. Recruiters configure requirements, batch-upload up to 50 resumes, review dossiers, and export shortlists."*
+- **Slide 5 — System Architecture & Process Flow (`45s`):** *"On the main flow, Next.js submits files to our stateless FastAPI `/api/parse` layer, producing structured `ParsedResume` entities fed to the six-metric deterministic core and local NLP engine. On the bounded GenAI side, any optional AI recovery or bullet rewrite must pass PII redaction and deterministic validation."*
+- **Slide 6 — Explainable Scoring & Soft Knockout (`45s`):** *"Because clean parsing feeds clean features downstream, our six dimensions—Keyword Match (`30%`), Semantic Fit (`20%`), Experience (`20%`), prestige-free Education (`10%`), Impact (`10%`), and Format Hygiene (`10%`)—rely directly on accurately separated bullets, degrees, dates, and column telemetry, gated by the `50%` contextual Must-Have Knockout."*
+- **Slide 7 — Trust, Safety & Privacy Guardrails (`40s`):** *"Skills proven inside work/project bullets outweigh ungrounded skills lists; any GenAI bullet rewrite is scrubbed of PII and checked by the Zero-Fabrication Validator; and recruiters get a stable six-tier ranking with full browser-only privacy."*
+- **Slide 8 — Results & Conclusion + YOUR ROLE (`60s` — SPOTLIGHT):** *"Across `2,000` evaluation runs, Noetrix scored with `0.000` variance, `42.4 ms` core latency, and `0.892 s` per 20-CV batch. In **my specific role — Document Parsing**, I built the unified `PDF / DOCX / TXT` ingestion pipeline using `pdfplumber`, `python-docx`, and shared extractors in `text_parser.py`. Using `pdfplumber` word coordinates (`x0`, `x1`), I built 7-gutter multi-column/sidebar detection (`<5%` gutter crossings with `>=15%` words per side) and table detection, wrapped multi-line bullet joining, right-aligned company/date splitting, `c++`/`c#`/`.net` boundary matching across 136 taxonomy skills, and a guarded hybrid fallback that invokes Groq only when `parse_confidence < 0.6` and verifies every AI-extracted bullet/company with `rapidfuzz`."*
+- **Slide 9 — References (`10s`):** *"Our design draws from Sentence-BERT (`2019`), scikit-learn (`2011`), `all-MiniLM-L6-v2`, plus Next.js, FastAPI, Groq, Mermaid, and ReportLab."*
+- **Slide 10 — Thank You (`10s`):** *"Thank you. Our deployed web app, API documentation, and repository are available for live demo and questions."*
+
+---
+
+## 4. "Use of AI" Defense for Document Parsing (Vital for `PROJ-CSD781`)
+
+Examiners often ask: *"This is a Generative AI course—why didn't you just pass every PDF/DOCX directly into Groq/GPT to parse JSON?"* Answer confidently with these 4 engineering reasons:
+
+1. **Spatial Layout Blindness of LLMs:** Pure LLM parsing on raw extracted text cannot see bounding-box coordinates (`x0`, `x1`, embedded tables) required to warn candidates about 2-column ATS hazards (`detect_page_columns()`). Only `pdfplumber` geometry measures page gutters mathematically.
+2. **Latency, Rate Limits & Batch Cost:** Recruiter batch mode uploads up to 50 resumes in seconds. Sending 50 full multi-page resumes to Groq would trigger HTTP 429 rate limits and minutes of latency; rules parse a typical resume in milliseconds offline.
+3. **Zero Unredacted PII Exposure:** Deterministic extraction runs cleanly first **without shipping names, emails, or phones off-server**.
+4. **Targeted AI Where Rules Actually Struggle (`cv_extract.py` & `jd_extract.py`):**
+   - **CV Hybrid Trigger (`cv_extract.py`):** If a non-standard resume scores `parse_confidence < 0.6`, misses a core section (`experience`/`education`/`skills`), or produces broken bullet splits (`>3x` bullet markers), we send **PII-redacted text** to Groq—and **still verify every field** (`rapidfuzz >= 90` for bullets, `>= 75` for company/institution, regex year checks, word-boundary skill verification) before stamping `provenance = "llm"` vs `"rules"`.
+   - **JD Extraction (`jd_extract.py`):** Groq optionally extracts implicit/contextual JD skills and validates every returned skill against raw JD text before normalizing synonyms (`92.5%` precision / `87.8%` recall / `90.1%` F1 in rules baseline).
+
+---
+
+## 5. Slide-vs-Code Consistency Cheat Sheet (Quick Viva Defense)
+
+- **Slide 3 (`400+ technical skills`):** Live [skills_taxonomy.json](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/nlp/skills_taxonomy.json) contains **136 canonical skills** across 8 categories + **42 synonym mappings** (`synonyms.py`), augmented dynamically by `extract_jd_keywords()` TF-IDF noun phrases on any JD.
+- **Slide 5 (`Next.js 14` / `LLaMA 3.3 70B`):** Live frontend runs **Next.js `15.1.12` / React `19`**, and `render.yaml` configures Groq **`openai/gpt-oss-20b`** (`LLM_MODE` toggleable; Render currently uses deterministic fallback unless enabled in env).
+- **Slide 7 (`Skills 0.8x / General 0.5x`):** Actual `keyword_scorer.py` implements **`1.0x` work bullets · `0.8x` project bullets/tech · `0.5x` standalone skills · `0.3x` general text**.
+- **Slide 8 (`42 tests`):** Current repo passes **`86 / 86` `pytest` tests** across 13 files.
+
+---
+
+## 6. Modules You Own & Key Technical Facts
+
 - **Parsers (`noetrix/backend/app/services/parser/`):**
-  - `pdf_parser.py`: `parse_pdf_bytes()`, `detect_page_columns()`, `compute_parse_confidence()`
-  - `docx_parser.py`: `parse_docx_bytes()`
-  - `text_parser.py`: `parse_resume_text()`, `parse_experience_or_projects()`, `parse_education_entries()`, `parse_certifications()`
-  - `file_parser.py`: `parse_resume_from_file()`
-  - `contact_extractor.py`: `extract_contact_info()` (`EMAIL_RE`, `PHONE_RE`, `LINKEDIN_RE`, `GITHUB_RE`, `LOCATION_RE`)
-  - `section_detector.py`: `SECTION_PATTERNS`, `classify_heading()`, `split_into_sections()`
-- **JD & Hybrid Fallback:**
-  - `noetrix/backend/app/services/jd_parser.py`: `parse_job_description()` (rules-based JD parser)
-  - `noetrix/backend/app/genai/cv_extract.py`: `extract_cv_structure_hybrid()` (rules-first with AI fallback only when rules confidence is low)
-- **Taxonomy & Token Boundaries:**
-  - `noetrix/backend/app/nlp/skills_taxonomy.json` (136 canonical skills across 8 categories)
-  - `noetrix/backend/app/nlp/tokenizer.py`: `word_boundary_match()`
-- **Tests:** `tests/test_pdf_parser.py`, `tests/test_contact_extractor.py`, `tests/test_cv_extract.py`, `tests/test_parse_endpoint.py`, `tests/test_bugfixes.py`
+  - [pdf_parser.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/services/parser/pdf_parser.py): `parse_pdf_bytes()`, `detect_page_columns()` (scans 7 vertical gutter ratios `0.28..0.72` with `±3%` band; flags 2-column if `<5%` words cross gutter and `>=15%` lie on each side), `compute_parse_confidence()`.
+  - [text_parser.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/services/parser/text_parser.py): Shared engine for PDF/DOCX/TXT (`_split_header_parts()` separates right-aligned date spans from company/project names; joins wrapped multi-line bullets onto `current.bullets[-1]`; extracts project tech stacks; `deg_pattern` word-boundary degree match; strips graduation dates out of degrees AND institutions; `extract_resume_skills()` across `skills + experience + projects + summary`).
+  - [docx_parser.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/services/parser/docx_parser.py) & [contact_extractor.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/services/parser/contact_extractor.py): Extracts DOCX paragraphs + tables cleanly via shared extractors; fixes international phone spacing, multi-space name normalization (`"ALEX    CHEN"` -> `"ALEX CHEN"`), and newline-safe `LOCATION_RE` (`[ \t]` not `\s`).
+  - [section_detector.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/services/parser/section_detector.py): Maps headings (`< 50` chars) across 6 canonical keys (`summary`, `experience`, `projects`, `education`, `skills`, `certifications`).
+- **Token Boundaries & Hybrid Fallback:** [tokenizer.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/nlp/tokenizer.py) (`word_boundary_match`), [jd_parser.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/services/jd_parser.py), [cv_extract.py](file:///c:/Users/HP/Desktop/dhruv/Noetrix/noetrix/backend/app/genai/cv_extract.py).
+- **`parse_confidence` Weight Formula:** `0.40 * section_score + 0.35 * bullet_score + 0.25 * contact_score` (clamped `[0.1, 1.0]`).
 
 ---
 
-## 3. Exact Technical Logic (How Your Code Actually Works)
+## 7. Tough Examiner Viva Q&A
 
-### A. PDF Text & Layout Extraction (`pdf_parser.py`)
-1. Opens PDF bytes in memory via `pdfplumber.open(io.BytesIO(file_bytes))` (no disk writes!).
-2. Calls `page.extract_text(layout=True)` to preserve horizontal spacing and line structure.
-3. **Table detection:** Calls `page.extract_tables()`; if non-empty, sets `has_tables = True` (causing `-10` pts in Format Health because legacy ATS parsers scramble table cells).
-4. **Multi-column / Sidebar Detection (`detect_page_columns`):**
-   - Extracts bounding-box word coordinates (`x0`, `x1`) via `page.extract_words()`.
-   - Scans 7 candidate vertical gutter ratios across page width: `[0.28, 0.33, 0.40, 0.50, 0.60, 0.67, 0.72]` (covering standard `50/50` columns as well as `30/70` and `70/30` sidebars) with a `±3%` gutter band.
-   - Flags `detected_columns = 2` if `< 5%` of words cross the gutter AND both left and right sides each contain `>= 15%` of total words.
+**Q1: Why `pdfplumber` instead of `PyPDF2` or OCR on every upload?**  
+> *`PyPDF2` only dumps character streams without reliable spatial coordinates. `pdfplumber` preserves reading layout (`layout=True`), detects tables (`extract_tables()`), and gives `(x0, x1)` word boxes so `detect_page_columns()` catches 2-column/sidebar ATS hazards. Running OCR on every digital PDF would add seconds of CPU/RAM latency unnecessarily.*
 
-### B. Section Segmentation & Wrapped Bullet Joining
-- `section_detector.py` strips leading numbers/punctuation (e.g., `1. WORK EXPERIENCE:`) and matches lines `< 50` chars against regex `SECTION_PATTERNS` for `summary`, `experience`, `projects`, `education`, `skills`, `certifications`.
-- In `parse_experience_or_projects`:
-  - Matches role/project headers via `DATE_PATTERN` or separators (` | `, ` — `, ` – `, ` - `).
-  - Recognizes bullets (`-`, `•`, `*`, `–`, `—`, `>`, `1.`, `(cid:...)`).
-  - **Wrapped-line recovery:** Non-bullet continuation lines right after a bullet are appended to `current.bullets[-1]` so multi-line PDF bullets don't split into fake extra bullets (crucial for accurate Impact scoring!).
-  - Extracts `ProjectEntry.technologies` from headers and `Tech Stack: ...` lines.
+**Q2: How do you match symbols like `C++`, `C#`, and `.NET` when Python `\b` word boundaries fail?**  
+> *Standard `\b` fails around non-word punctuation like `+` or `.`. In `tokenizer.py`, `word_boundary_match()` uses explicit alphanumeric lookarounds: `(?<![a-zA-Z0-9])escaped(?![a-zA-Z0-9])`. That matches `c++`, `c#`, and `.net` cleanly while rejecting `"java"` inside `"javascript"`.*
 
-### C. Contact, Education & Skills Extraction
-- `contact_extractor.py` scans the first `1500` chars for email, US/international phones (`+91 98765 43210`, `+1 (555) 012-3456`), LinkedIn, GitHub, and `City, State` locations (fixed so `LOCATION_RE` uses `[ \t]` instead of `\s`, never crossing newlines!).
-- `text_parser.py` & `pdf_parser.py` strip graduation date ranges out of `EduEntry.degree` and store them cleanly in `EduEntry.dates`. Fixed degree regex to use `\b...\b` word boundaries so `"bs"`/`"ms"` never falsely match words like `"labs"` or `"systems"`.
-- **Skills extraction:** Scans the `skills` section first using `word_boundary_match` (lookaround regex `(?<![a-zA-Z0-9])...(?![a-zA-Z0-9])` so `c++`, `c#`, `.net` match safely without needing `\w`). If `< 8` skills are found, falls back to scanning the full text.
+**Q3: Why is wrapped multi-line bullet joining essential for downstream scoring?**  
+> *In PDFs, one long bullet often wraps onto 2–3 visual lines without repeating the `•`. Counting wrapped continuation lines as separate bullets would artificially halve the candidate's Impact ratio (metric-backed bullets divided by total bullets). Checking non-bullet continuation lines after an open bullet preserves true bullet counts.*
 
-### D. Nuanced `parse_confidence` (0.1 to 1.0)
-Formula in `compute_parse_confidence()`:
-- **40% Section Coverage:** `>=4` sections → `1.0`, `3` → `0.90`, `2` → `0.65`, `1` → `0.40`, `0` → `0.15`
-- **35% Bullet Recovery:** `>=4` bullets → `1.0`, `>=2` → `0.80`, `1` → `0.60`, `0` → `0.20`
-- **25% Contact Completeness:** `(name + email + phone present) / 3.0`
+**Q4: How does your JD parser distinguish Must-Have vs Nice-to-Have skills and `"X or Y"` groups?**  
+> *`jd_parser.py` tracks section headers (`requirements`/`must have` vs `preferred`/`nice to have`/`familiarity with`) and uses `group_or_skills()` to bundle patterns like `"FastAPI or Flask"` into a single group so knowing either framework satisfies the requirement.*
 
-### E. Hybrid AI Parse Trigger (`cv_extract.py`)
-- Rules parser ALWAYS runs first.
-- Groq LLM extraction is triggered **only** if: `parse_confidence < 0.6`, OR a core section (`experience`, `education`, `skills`) is missing, OR `total_parsed_bullets > 3 * raw_bullet_markers`.
-- Even then, LLM output passes fuzzy validation (`rapidfuzz >= 75` for company/institution, `>= 90` for bullets, year matching, word-boundary skill verification) and marks `provenance` per field (`'rules'` vs `'llm'`).
-
-### F. Rules-Based JD Parser (`jd_parser.py`)
-- Separates `must_have_skills` vs `nice_to_have_skills` via section headings and phrases like `"familiarity with"` / `"exposure to"`.
-- Groups alternative requirements like `"FastAPI or Flask"` into a single requirement `"fastapi or flask"` so knowing either satisfies the must-have!
-- Extracts `min_experience_years` allowing up to 5 words between `years` and `experience` (e.g., `"5+ years of software engineering experience"`).
+**Q5: What parsing bugs did you uncover and fix right before the final demo?**  
+> *1) Unified PDF, DOCX, and TXT (`/api/parse` `.txt` path) onto shared helpers in `text_parser.py` so DOCX and TXT also extract projects, technologies, and certifications. 2) Fixed right-aligned PDF role/institution lines (e.g., `"Senior Backend Engineer | CloudScale Systems   2021 - Present"`) via `_split_header_parts()` and collapsed multi-space contact names (`"ALEX CHEN"`). 3) Fixed `"bs"`/`"ms"` degree substring collisions on words like `"labs"`/`"systems"`, and scanned experience/projects/summary alongside the skills block so PDF kerning quirks never drop proven skills like `python`.*
 
 ---
 
-## 4. Tough Examiner Viva Q&A
+## 8. Live Demo Plan (`2 Minutes`)
 
-**Q1: Why use `pdfplumber` instead of `PyPDF2` or sending the whole PDF to GPT/LLM?**  
-> *`PyPDF2` extracts raw character streams without reliable spatial coordinates, which breaks on multi-column layouts. `pdfplumber` exposes exact `(x0, x1)` word bounding boxes so we can both preserve reading layout and mathematically detect two-column/sidebar ATS hazards. Sending raw PDFs straight to an LLM would be slow, costly, non-deterministic, and expose unredacted PII.*
-
-**Q2: How do you match skills like `C++`, `C#`, and `.NET` when standard `\b` regex word boundaries fail on symbols?**  
-> *Standard `\b` only triggers between `\w` and `\W`, so `\bc\+\+\b` fails because `+` is `\W`. In `tokenizer.py`, `word_boundary_match` uses explicit alphanumeric lookarounds: `(?<![a-zA-Z0-9])escaped(?![a-zA-Z0-9])`. That matches `c++`, `c#`, and `.net` cleanly while still rejecting substrings inside `typescript` or `javascript`.*
-
-**Q3: Why do two-column resumes hurt ATS systems, and how does Noetrix detect them?**  
-> *Legacy parsers read left-to-right across the full page width, interleaving left-sidebar skills with right-column job dates. In `detect_page_columns()`, we sweep 7 vertical gutters across the page (28% to 72% width). If `< 5%` of words cross a gutter while both sides hold `>= 15%` of the page's words, we classify it as 2-column and warn the candidate in "What the ATS Sees" and Format Health.*
-
-**Q4: How do you handle wrapped multi-line bullets in PDFs?**  
-> *When a bullet wraps onto a second line without a leading `•` or `-`, naive line splitters count it as a new unquantified bullet—artificially lowering Impact score. Our parser checks if a non-bullet, non-header line immediately follows an active bullet and joins it onto `current.bullets[-1]`.*
-
-**Q5: What happens if a candidate uploads a legacy `.doc` file or a scanned image PDF?**  
-> *Legacy binary `.doc` is explicitly rejected at `/api/parse` with HTTP 400 and a clear message asking for `.docx`, `.pdf`, or `.txt`. For a scanned image PDF with zero selectable text, `raw_text` is minimal, triggering low word count (`< 150` words), low `parse_confidence`, and clear warnings in Format Health (OCR like Tesseract is a planned future extension).*
-
-**Q6: What bug fixes did we apply to Parsing in the final polish?**  
-> *1) Unified `pdf_parser.py` and `docx_parser.py` to reuse shared `text_parser.py` helpers (`parse_experience_or_projects`, `parse_education_entries`, `parse_certifications`, `extract_resume_skills`), eliminating duplicated logic and routing `/api/parse` `.txt` uploads through full `parse_resume_text()`. 2) Added right-aligned multi-space date splitting (`_split_header_parts` and institution date-stripping) and whitespace normalization in `contact_extractor.py` so PDF layouts like `"Senior Backend Engineer | CloudScale Systems   2021 - Present"` and `"ALEX    CHEN"` populate `company`, `dates`, `institution`, and `name` cleanly. 3) Scanned structured sections (`skills + experience + projects + summary`) for skills and tightened degree keyword detection with `\b...\b` boundaries.*
-
----
-
-## 5. Individual Live Demo Checklist (2 Minutes)
-1. Go to `/candidate/analyze`, drag and drop `presentation/demo/sample_resume_alex_chen.pdf`, select **Preset 1**, and click **Analyze & Generate Report**.
-2. Scroll directly to **"What the ATS Sees"** on `/candidate/report`: show Extracted Name, Email, Layout Columns (`1 Column (Clean)`), Bullets Extracted, Sections Isolated, and `Extracted by: rules` (or `AI`) provenance badge.
-3. Explain how clicking **Download PDF** in `/candidate/editor` produces a single-column PDF that passes our own parser test (`tests/test_templates.py`).
+1. Upload [sample_resume_alex_chen.pdf](file:///c:/Users/HP/Desktop/dhruv/Noetrix/presentation/demo/sample_resume_alex_chen.pdf) + **Preset 1** on `/candidate/analyze` -> click **Analyze & Generate Report**.
+2. On `/candidate/report`, scroll to **"What the ATS Sees"** -> point out clean contact (`ALEX CHEN`), company/date split (`CloudScale Systems`, `2021 - Present`), single-column flag (`1 Column (Clean)`), sections detected, and `Extracted by: rules` provenance badge.
