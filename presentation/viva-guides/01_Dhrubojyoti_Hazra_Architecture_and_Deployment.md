@@ -42,9 +42,9 @@
 5. **MCP (Model Context Protocol) Server:**
    - `FastMCP("noetrix-ats")` over `stdio` exposes 7 tools (`score_resume`, `score_resume_file`, `parse_resume`, `parse_resume_file`, `parse_job_description`, `rank_resumes`, `explain_score`) with all logs redirected to `stderr` so `stdout` stays pure JSON-RPC.
 6. **Verified Benchmarks & Test Suite:**
-   - Full `pytest` suite: **85 passing tests** across 13 test files (`tests/test_bugfixes.py` included).
+   - Full `pytest` suite: **86 passing tests** across 13 test files (`tests/test_bugfixes.py` included).
    - GenAI eval (`eval_genai.py`, `LLM_MODE=off`): **92.5%** Mean Precision, **87.8%** Mean Recall, **90.1%** Mean F1 across 6 JDs, **0.0%** post-validation hallucinations across 20 bullets.
-   - **Important note vs older printed slides:** Older slides mention `LLaMA 3.3 70B` and `71/71` tests; in the live deployed config (`render.yaml`), the Groq model is `openai/gpt-oss-20b` (with `LLM_MODE` toggleable) and the updated suite has **85** passing tests.
+   - **Important note vs older printed slides:** Older slides mention `LLaMA 3.3 70B` and `71/71` tests; in the live deployed config (`render.yaml`), the Groq model is `openai/gpt-oss-20b` (with `LLM_MODE` toggleable) and the updated suite has **86** passing tests.
 
 ---
 

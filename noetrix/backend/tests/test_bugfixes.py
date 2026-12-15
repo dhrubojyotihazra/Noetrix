@@ -154,3 +154,30 @@ def test_docx_and_txt_parsers_extract_projects_and_experience():
     data = resp.json()
     assert len(data["work_experience"]) == 1
     assert len(data["education"]) == 1
+
+
+def test_pdf_right_aligned_dates_and_layout_whitespace_parsed_cleanly():
+    from app.services.parser.pdf_parser import parse_pdf_bytes
+
+    layout_text = (
+        "ALEX    CHEN\n"
+        "San Francisco, CA | (555) 234-5678 | alex.chen@example.com\n\n"
+        "WORK EXPERIENCE\n"
+        "Senior Backend Engineer | CloudScale Systems                 2021 - Present\n"
+        "- Built Python FastAPI microservices and REST APIs.\n\n"
+        "EDUCATION\n"
+        "University of California, Berkeley                             2015 - 2019\n"
+        "Bachelor of Science in Computer Science\n\n"
+        "TECHNICAL SKILLS\n"
+        "AWS, Docker, Kubernetes, PostgreSQL, Redis, Linux, CI/CD, Flask, SQL, Microservices\n"
+    )
+    parsed = parse_pdf_bytes(layout_text.encode("utf-8"), filename="alex.pdf")
+    assert parsed.contact.name == "ALEX CHEN"
+    assert len(parsed.work_experience) == 1
+    assert parsed.work_experience[0].title == "Senior Backend Engineer"
+    assert parsed.work_experience[0].company == "CloudScale Systems"
+    assert parsed.work_experience[0].dates == "2021 - Present"
+    assert parsed.education[0].institution == "University of California, Berkeley"
+    assert parsed.education[0].dates == "2015 - 2019"
+    assert "python" in parsed.skills
+    assert "rest api" in parsed.skills

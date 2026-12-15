@@ -88,7 +88,7 @@ Formula in `compute_parse_confidence()`:
 > *Legacy binary `.doc` is explicitly rejected at `/api/parse` with HTTP 400 and a clear message asking for `.docx`, `.pdf`, or `.txt`. For a scanned image PDF with zero selectable text, `raw_text` is minimal, triggering low word count (`< 150` words), low `parse_confidence`, and clear warnings in Format Health (OCR like Tesseract is a planned future extension).*
 
 **Q6: What bug fixes did we apply to Parsing in the final polish?**  
-> *We upgraded `docx_parser.py` to reuse `text_parser.py`'s full project/education/certification/confidence extractors (previously DOCX returned `projects=[]`), routed `/api/parse` `.txt` uploads through `parse_resume_text()`, and tightened degree keyword detection in `text_parser.py` with word boundaries so `"bs"`/`"ms"` don't match `"labs"` or `"systems"`.*
+> *1) Unified `pdf_parser.py` and `docx_parser.py` to reuse shared `text_parser.py` helpers (`parse_experience_or_projects`, `parse_education_entries`, `parse_certifications`, `extract_resume_skills`), eliminating duplicated logic and routing `/api/parse` `.txt` uploads through full `parse_resume_text()`. 2) Added right-aligned multi-space date splitting (`_split_header_parts` and institution date-stripping) and whitespace normalization in `contact_extractor.py` so PDF layouts like `"Senior Backend Engineer | CloudScale Systems   2021 - Present"` and `"ALEX    CHEN"` populate `company`, `dates`, `institution`, and `name` cleanly. 3) Scanned structured sections (`skills + experience + projects + summary`) for skills and tightened degree keyword detection with `\b...\b` boundaries.*
 
 ---
 

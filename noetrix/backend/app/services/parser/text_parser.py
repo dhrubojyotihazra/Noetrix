@@ -11,7 +11,39 @@ DATE_PATTERN = re.compile(
     r"\b(20\d\d|19\d\d|present|current|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b",
     re.IGNORECASE,
 )
+DATE_SPAN_RE = re.compile(
+    r"\(?\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}"
+    r"(?:\s*[-–—to]+\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:(?:19|20)\d{2}|present|current))?\)?",
+    re.IGNORECASE,
+)
 BULLET_PREFIX = re.compile(r"^[\-\•\*\–\—\>]\s*|^\d+[\.\)]\s*|^\(cid:\d+\)\s*")
+
+
+def _split_header_parts(trimmed: str) -> tuple[list[str], str]:
+    """Split a role/project header on delimiters and multi-space alignment, separating date spans from company/name."""
+    raw_parts = []
+    for seg in re.split(r"\s*[\|\—\–]\s*", trimmed):
+        for sub in re.split(r"\s{2,}", seg.strip()):
+            clean_sub = sub.strip()
+            if clean_sub:
+                raw_parts.append(clean_sub)
+
+    dates_str = ""
+    non_date_parts: list[str] = []
+    for part in raw_parts:
+        dm = DATE_SPAN_RE.search(part)
+        if dm and any(ch.isdigit() for ch in dm.group(0)):
+            if not dates_str:
+                dates_str = dm.group(0).strip("()")
+            remainder = " ".join((part[: dm.start()] + " " + part[dm.end() :]).split()).strip(" |–—,-")
+            if remainder:
+                non_date_parts.append(remainder)
+        elif not dates_str and DATE_PATTERN.search(part):
+            dates_str = part
+        else:
+            non_date_parts.append(" ".join(part.split()))
+
+    return non_date_parts, dates_str
 
 
 def parse_experience_or_projects(lines: list[str], is_project: bool = False):
@@ -54,16 +86,11 @@ def parse_experience_or_projects(lines: list[str], is_project: bool = False):
             if current and (current.bullets or getattr(current, "title", None) or getattr(current, "name", None)):
                 entries.append(current)
 
-            parts = [p.strip() for p in re.split(r"\s*[\|\—\–]\s*", trimmed) if p.strip()]
-            dates_str = ""
-            for p in parts:
-                if DATE_PATTERN.search(p):
-                    dates_str = p
-                    break
+            non_date_parts, dates_str = _split_header_parts(trimmed)
 
             if is_project:
-                proj_name = parts[0] if parts else trimmed
-                tech_raw = parts[1] if len(parts) > 1 and parts[1] != dates_str else ""
+                proj_name = non_date_parts[0] if non_date_parts else trimmed
+                tech_raw = non_date_parts[1] if len(non_date_parts) > 1 else ""
                 techs = [t.strip() for t in re.split(r"[,\|/•·]", tech_raw) if t.strip()] if tech_raw else []
                 current = ProjectEntry(
                     id=f"proj_{len(entries)+1}",
@@ -73,8 +100,8 @@ def parse_experience_or_projects(lines: list[str], is_project: bool = False):
                     bullets=[],
                 )
             else:
-                title = parts[0] if parts else "Role"
-                company = parts[1] if len(parts) > 1 and parts[1] != dates_str else ""
+                title = non_date_parts[0] if non_date_parts else "Role"
+                company = non_date_parts[1] if len(non_date_parts) > 1 else ""
                 current = WorkEntry(
                     id=f"exp_{len(entries)+1}",
                     title=title,
@@ -111,7 +138,8 @@ def parse_education_entries(edu_lines: list[str]) -> list[EduEntry]:
     if not edu_lines:
         return edu_entries
 
-    inst = edu_lines[0]
+    raw_inst = edu_lines[0]
+    inst = " ".join(raw_inst.split())
     deg = ""
     deg_pattern = re.compile(
         r"\b(?:bachelor|b\.tech|btech|b\.sc|b\.s|bs|b\.e|bca|master|m\.tech|mtech|m\.sc|m\.s|ms|mca|mba|phd|doctorate|degree|diploma)\b",
@@ -119,16 +147,12 @@ def parse_education_entries(edu_lines: list[str]) -> list[EduEntry]:
     )
     for el in edu_lines:
         if deg_pattern.search(el):
-            deg = el
+            deg = " ".join(el.split())
             break
 
     extracted_dates = ""
     if deg:
-        date_match = re.search(
-            r"\(?\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?\d{4}\s*(?:[-–—to]+\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:\d{4}|present|current))?\)?",
-            deg,
-            re.I,
-        )
+        date_match = DATE_SPAN_RE.search(deg)
         if date_match and any(char.isdigit() for char in date_match.group(0)):
             extracted_dates = date_match.group(0).strip("()")
             deg_cleaned = deg[: date_match.start()] + deg[date_match.end() :]
@@ -137,22 +161,31 @@ def parse_education_entries(edu_lines: list[str]) -> list[EduEntry]:
 
     if not extracted_dates:
         for el in edu_lines:
-            dm = re.search(
-                r"\(?\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?\d{4}\s*(?:[-–—to]+\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*)?(?:\d{4}|present|current))?\)?",
-                el,
-                re.I,
-            )
+            dm = DATE_SPAN_RE.search(el)
             if dm and any(char.isdigit() for char in dm.group(0)):
                 extracted_dates = dm.group(0).strip("()")
                 break
+
+    # Strip right-aligned or trailing date span from institution name (e.g. "UC Berkeley   2015 - 2019")
+    inst_dm = DATE_SPAN_RE.search(inst)
+    if inst_dm and any(char.isdigit() for char in inst_dm.group(0)):
+        if not extracted_dates:
+            extracted_dates = inst_dm.group(0).strip("()")
+        inst_cleaned = " ".join((inst[: inst_dm.start()] + " " + inst[inst_dm.end() :]).split())
+        inst = re.sub(r"[\s\|\—\–\,\-]+$", "", inst_cleaned).strip()
+        inst = re.sub(r"^[\s\|\—\–\,\-]+", "", inst).strip() or inst
 
     edu_entries.append(
         EduEntry(
             id="edu_1",
             institution=inst,
-            degree=deg or (edu_lines[1] if len(edu_lines) > 1 else ""),
+            degree=deg or (" ".join(edu_lines[1].split()) if len(edu_lines) > 1 else ""),
             dates=extracted_dates,
-            bullets=[el for el in edu_lines if el != inst and el != deg and el != extracted_dates],
+            bullets=[
+                " ".join(el.split())
+                for el in edu_lines
+                if el != raw_inst and " ".join(el.split()) != inst and " ".join(el.split()) != deg and el.strip() != extracted_dates
+            ],
         )
     )
     return edu_entries
@@ -229,6 +262,33 @@ def compute_text_confidence(
     return max(0.1, min(1.0, confidence))
 
 
+def extract_resume_skills(sections: dict[str, list[str]], raw_text: str) -> list[str]:
+    """Extract canonical taxonomy skills from structured sections (skills, experience, projects, summary) and sparse raw fallback."""
+    structured_chunks = (
+        list(sections.get("skills", []))
+        + list(sections.get("experience", []))
+        + list(sections.get("projects", []))
+        + list(sections.get("summary", []))
+    )
+    structured_text = " ".join(structured_chunks).lower()
+    extracted_skills: set[str] = set()
+    for skill in ALL_TAXONOMY_SKILLS:
+        if word_boundary_match(skill, structured_text) or (
+            skill == "rest api" and word_boundary_match("rest apis", structured_text)
+        ):
+            extracted_skills.add(skill)
+
+    if len(extracted_skills) < 8:
+        lower_raw = raw_text.lower()
+        for skill in ALL_TAXONOMY_SKILLS:
+            if word_boundary_match(skill, lower_raw) or (
+                skill == "rest api" and word_boundary_match("rest apis", lower_raw)
+            ):
+                extracted_skills.add(skill)
+
+    return sorted(extracted_skills)
+
+
 def parse_resume_text(raw_text: str, filename: str = "resume.txt") -> ParsedResume:
     """Parse plain text or markdown resume into structured ParsedResume object."""
     clean_text = raw_text.strip()
@@ -239,21 +299,7 @@ def parse_resume_text(raw_text: str, filename: str = "resume.txt") -> ParsedResu
     project_entries: list[ProjectEntry] = parse_experience_or_projects(sections.get("projects", []), is_project=True)
     edu_entries: list[EduEntry] = parse_education_entries(sections.get("education", []))
     certifications: list[str] = parse_certifications(sections)
-
-    # Extract skills from skills section first
-    skills_lines = sections.get("skills", [])
-    extracted_skills: set[str] = set()
-    skills_text = " ".join(skills_lines).lower()
-    for skill in ALL_TAXONOMY_SKILLS:
-        if word_boundary_match(skill, skills_text):
-            extracted_skills.add(skill)
-
-    # Fallback to scanning whole text if sparse
-    if len(extracted_skills) < 8:
-        lower_raw = clean_text.lower()
-        for skill in ALL_TAXONOMY_SKILLS:
-            if word_boundary_match(skill, lower_raw):
-                extracted_skills.add(skill)
+    skills = extract_resume_skills(sections, clean_text)
 
     sections_detected = [k for k, v in sections.items() if len(v) > 0 and k not in ("header", "other")]
     confidence = compute_text_confidence(sections_detected, work_entries, project_entries, contact)
@@ -266,7 +312,7 @@ def parse_resume_text(raw_text: str, filename: str = "resume.txt") -> ParsedResu
         sections_detected=sections_detected,
         work_experience=work_entries,
         education=edu_entries,
-        skills=sorted(list(extracted_skills)),
+        skills=skills,
         projects=project_entries,
         certifications=certifications,
         parse_confidence=confidence,

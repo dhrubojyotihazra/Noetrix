@@ -59,7 +59,7 @@ def extract_contact_info(text: str) -> ContactInfo:
             continue
         words = line.split()
         if 1 <= len(words) <= 4:
-            contact.name = line
+            contact.name = " ".join(words)
             break
 
     return contact
