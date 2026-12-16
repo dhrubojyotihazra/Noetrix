@@ -19,7 +19,7 @@ Because you created the 10-slide template on your details, your slides already m
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together:** You anchor **Architecture, Deployment, Benchmarks & Closing (Slides 5, 8, 9, 10)** and handle architectural Q&A plus the live Vercel/Swagger demonstration.
+- **If presented together (Official Group Flow):** You hold **Turn 3 (`Slide 5` — System Architecture & Deployment)** AND return for **Turn 6 Lead Wrap (`Slides 8, 9, 10` — Empirical Results, Team Contributions, References & Live Demo)**, plus handle Vercel/Render/MCP/512 MB architectural Q&A.
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** cleanly using the script below, pausing extra long (`45–60s`) on **Slide 5 (System Architecture)** and **Slide 8 (`Implementation & my role`)**.
 
 ---

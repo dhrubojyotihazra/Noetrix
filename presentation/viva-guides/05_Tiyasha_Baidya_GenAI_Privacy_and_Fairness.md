@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together:** You lead **Slide 7 (Trust, Safety & Privacy Guardrails)** and **AI Ethics/Privacy/LLM Gateway Q&A**.
+- **If presented together (Official Group Flow):** After Samprikta explains Scoring (`Slide 6`) & Evidence/Tie-Breaker (`Slide 7` Left & Bottom), you hold **Turn 5 (`Slide 7` Center & Right Cards — Guardrailed Bullet Rewriting, Zero-Fabrication, PII Redaction, Privacy & Fairness)**, handing off cleanly to **Dhrubojyoti** for **Slides 8–10** Lead Wrap.
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, making **Slide 5 (Bounded GenAI pathway)**, **Slide 7 (Trust, Safety & Privacy Guardrails)**, and **Slide 8 (`Implementation & my role`)** your strongest analytical showcase.
 
 ---

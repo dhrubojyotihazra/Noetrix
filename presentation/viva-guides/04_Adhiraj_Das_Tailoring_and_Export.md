@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together:** You anchor **Candidate & Recruiter Experience (Slide 4)** and **Guardrailed Rewriting / Validation (`Slide 7` middle card + live Editor/PDF demo)** alongside Dhrubojyoti/Tiyasha.
+- **If presented together (Official Group Flow):** **You open the entire presentation cleanly in Turn 1 (`Slides 1, 2, 3`)**—introducing the team/mentor, roadmap, hiring problems (highlighting Problem 4 / Objective 4: stopping AI fabrication in resume tailoring as your module), and handing off to **Isheeka** for `Slide 4`—then anchor Tailoring Diff Modal & ATS PDF Export during Q&A / Live Demo!
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, making **Slide 7 (`Guardrailed bullet rewriting`)** and **Slide 8 (`Implementation & my role`)** your technical centerpiece.
 
 ---

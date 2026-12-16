@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together:** You explain **Problem/Portals & Parsing (`Slides 4–5` / Stage 1 Ingest)** and demo **"What the ATS Sees"** on `/candidate/report`.
+- **If presented together (Official Group Flow):** After Adhiraj finishes `Slides 1–3`, you hold **Turn 2 (`Slide 4` — Candidate & Recruiter Experience)**, highlighting PDF/DOCX/TXT parsing, `"What the ATS Sees"`, column/table checks, and 50-CV ingestion, handing off cleanly to **Dhrubojyoti** for System Architecture (`Slide 5`).
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, giving **Slide 8 (`Implementation & my role`)** your strongest deep dive into layout detection, wrapped bullet joining, and why parsing uses rules first with AI only as a verified fallback.
 
 ---
