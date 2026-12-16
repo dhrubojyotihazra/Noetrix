@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together (Official Group Flow):** After Dhrubojyoti finishes System Architecture (`Slide 5`), you hold **Turn 4 (`Slide 6` — Scoring Math & 50% Gate + `Slide 7` Left & Bottom — Evidence Weights & 6-Tier Tie-Break Key)**, handing cleanly to **Tiyasha** for Guardrailed Rewriting & Privacy.
+- **If presented together (Official Group Flow — One Turn Each, Whole Slides Only):** After Isheeka finishes `Slide 4`, you hold **Turn 3 (`Slide 5` whole slide — Explainable Scoring & Soft Knockout)**, presenting all 6 weighted formulas, cosine clamp, and $50\%$ gate cleanly before handing off to **Tiyasha** (`Slide 6`).
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, pausing extra long on **Slide 6 (Math & Gate)**, **Slide 7 (Evidence Weights & Tie-Break Key)**, and **Slide 8 (`Implementation & my role`)**.
 
 ---

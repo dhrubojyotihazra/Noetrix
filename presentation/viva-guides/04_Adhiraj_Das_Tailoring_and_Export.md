@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together (Official Group Flow):** **You open the entire presentation cleanly in Turn 1 (`Slides 1, 2, 3`)**—introducing the team/mentor, roadmap, hiring problems (highlighting Problem 4 / Objective 4: stopping AI fabrication in resume tailoring as your module), and handing off to **Isheeka** for `Slide 4`—then anchor Tailoring Diff Modal & ATS PDF Export during Q&A / Live Demo!
+- **If presented together (Official Group Flow — One Turn Each, Whole Slides Only):** **You open the presentation in Turn 1 (`Slides 1, 2, 3` whole slides)**—introducing the 5-member roster, mentor, roadmap, and 4 hiring problems (spotlighting Problem 4 / Objective 4: stopping AI fabrication → your Tailoring & Export engine), handing off cleanly to **Isheeka** (`Slide 4`), then leading Editor/Diff/PDF live demos in Q&A.
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, making **Slide 7 (`Guardrailed bullet rewriting`)** and **Slide 8 (`Implementation & my role`)** your technical centerpiece.
 
 ---

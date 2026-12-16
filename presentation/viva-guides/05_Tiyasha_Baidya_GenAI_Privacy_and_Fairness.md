@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together (Official Group Flow):** After Samprikta explains Scoring (`Slide 6`) & Evidence/Tie-Breaker (`Slide 7` Left & Bottom), you hold **Turn 5 (`Slide 7` Center & Right Cards — Guardrailed Bullet Rewriting, Zero-Fabrication, PII Redaction, Privacy & Fairness)**, handing off cleanly to **Dhrubojyoti** for **Slides 8–10** Lead Wrap.
+- **If presented together (Official Group Flow — One Turn Each, Whole Slides Only):** After Samprikta finishes Scoring (`Slide 5`), you hold **Turn 4 (`Slide 6` whole slide — Trust, Safety & Privacy Guardrails)**, presenting Evidence placement weights (`1.0 / 0.8 / 0.5 / 0.3`), 6-tier tie-breaker, 4-step Guardrailed Rewriting, and Privacy/Fairness by Design before handing off cleanly to **Dhrubojyoti** (`Slides 7–10`).
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, making **Slide 5 (Bounded GenAI pathway)**, **Slide 7 (Trust, Safety & Privacy Guardrails)**, and **Slide 8 (`Implementation & my role`)** your strongest analytical showcase.
 
 ---
