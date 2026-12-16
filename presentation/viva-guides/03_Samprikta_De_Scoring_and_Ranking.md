@@ -22,7 +22,7 @@ Before presenting, edit **only two places** in the shared 10-slide presentation 
 
 ## 2. Format Strategy: Group vs Individual Presentation
 
-- **If presented together (Official Group Flow — One Turn Each, Whole Slides Only):** After Isheeka finishes `Slide 4`, you hold **Turn 3 (`Slide 5` whole slide — Explainable Scoring & Soft Knockout)**, presenting all 6 weighted formulas, cosine clamp, and $50\%$ gate cleanly before handing off to **Tiyasha** (`Slide 6`).
+- **If presented together (Official Group Flow — One Turn Each, Whole Slides Only):** After Isheeka finishes `Slide 4`, you hold **Turn 3 (`Slide 5` whole slide — Explainable Scoring & Soft Knockout)**, presenting all 6 weighted formulas, cosine clamp, and 50% gate cleanly before handing off to **Tiyasha** (`Slide 6`).
 - **If presented individually:** Deliver **all 10 slides end-to-end (~6–7 minutes)** using the script below, pausing extra long on **Slide 6 (Math & Gate)**, **Slide 7 (Evidence Weights & Tie-Break Key)**, and **Slide 8 (`Implementation & my role`)**.
 
 ---

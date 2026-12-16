@@ -25,7 +25,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1** | **Adhiraj Das** | **1, 2, 3** | Cover + 5-member team intro, Index, Problem Statement & Objectives | `~75s` | *"I'll now invite **Isheeka** to show how candidates and recruiters interact with our Dual Portal."* |
 | **2** | **Isheeka Mukhopadhyay** | **4** | Candidate & Recruiter Experience, `"What the ATS Sees"`, PDF/DOCX/TXT Ingestion | `~65s` | *"Next, **Samprikta** will explain the mathematical scoring core and Soft Knockout gate."* |
-| **3** | **Samprikta De** | **5** | Explainable Scoring & Soft Knockout (6 dimensions, $S_{\text{sem}}$ clamp, $CR < 50\%$ gate) | `~75s` | *"Now **Tiyasha** will walk through our trust, privacy, and bounded AI guardrails."* |
+| **3** | **Samprikta De** | **5** | Explainable Scoring & Soft Knockout (6 dimensions, `S_sem` clamp, `CR < 50%` gate) | `~75s` | *"Now **Tiyasha** will walk through our trust, privacy, and bounded AI guardrails."* |
 | **4** | **Tiyasha Baidya** | **6** | Trust, Safety & Privacy Guardrails (Evidence tiers `1.0/0.8/0.5/0.3`, 6-tier key, Zero-Fab GenAI pipeline, Stateless privacy) | `~75s` | *"Finally, **Dhrubojyoti** will present our end-to-end architecture, team roles, empirical results, and live demo."* |
 | **5** | **Dhrubojyoti Hazra** *(Lead)* | **7, 8, 9, 10** | System Architecture, Empirical Results (`2,000` evals, `86` tests), Team Contributions, Boundaries, References & Demo | `~95s` | Invites panel to inspect `noetrix-virid.vercel.app` & `/docs` + opens Team Q&A |
 
